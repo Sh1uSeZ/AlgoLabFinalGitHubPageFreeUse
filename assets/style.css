@@ -273,3 +273,19 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 14px
 .library-stamp { display: inline-block; border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 14px; color: var(--muted); margin: 8px 0 0; font-size: 15.5px; }
 .library-stamp b { color: var(--ink); }
 .hl { background: #fff5cc; padding: 0 3px; border-radius: 3px; }
+
+/* ----- practice problems ----- */
+.probtable td:first-child { white-space: nowrap; font-weight: 600; }
+.muted-line { color: var(--muted); font-size: 15px; margin-top: -6px; }
+.prob { border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 18px 10px; margin: 10px 0 28px; }
+.prob-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 14px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+.prob-row:last-child { border-bottom: 0; }
+.prob-k { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding-top: 4px; }
+.prob-more { margin-top: 8px; }
+.prob-more > summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 15px; padding: 4px 0; }
+.prob-more > summary:hover { text-decoration: underline; }
+.prob-more[open] > summary { margin-bottom: 4px; }
+@media (max-width: 640px) {
+  .prob { padding: 4px 12px 8px; }
+  .prob-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}

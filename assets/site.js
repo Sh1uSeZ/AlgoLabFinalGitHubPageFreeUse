@@ -15,6 +15,7 @@
     ["mst.html", "MST & DSU"],
     ["binary-search.html", "Binary search"],
     ["toolbox.html", "Toolbox"],
+    ["problems.html", "Problems"],
     ["templates.html", "Templates"],
     ["cheatsheet.html", "Cheat sheet"],
   ];

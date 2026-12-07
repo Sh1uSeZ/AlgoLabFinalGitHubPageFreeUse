@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice problems · AlgoLab Library</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="page">
+<nav class="toc" id="toc"></nav>
+<main>
+<div class="kicker">Practice</div>
+<h1>Practice problems, explained</h1>
+<p class="lead">23 practice problems sorted by type. Each one has the idea, pseudocode and the usual mistakes.
+  There is no finished C++ code on purpose: open the <a href="templates.html">template</a> for the type and
+  write it yourself. That's the part that sticks.</p>
+<div class="box idea"><span class="label">How to use this page</span>
+Read only <b>In short</b> and <b>Type</b> first. Try for 10 minutes. Then open <b>Idea</b>. Open the pseudocode last.</div>
+<div class="tablewrap"><table class="probtable"><tr><th>Type</th><th>Problems</th></tr>
+<tr><td><a href="shortest-path.html">Shortest path</a></td><td>Sky (fin59), Tunnel</td></tr>
+<tr><td><a href="mst.html">MST & DSU</a></td><td>Roads (fin61), Nano (Kruskal into K groups)</td></tr>
+<tr><td><a href="dp.html">DP & prefix sums</a></td><td>Best price (2D prefix sums), Secret (repeated subsequence)</td></tr>
+<tr><td><a href="greedy.html">Greedy</a></td><td>Water (fin59), Coupons (fin62), Necklace (fin63)</td></tr>
+<tr><td><a href="binary-search.html">Binary search & sets</a></td><td>Nice pairs (fin62), Matching items (fin64), Pair, Smart phone shop</td></tr>
+<tr><td><a href="toolbox.html">Counting</a></td><td>Codes (fin61), Tripple (fin63), Banner (fin64), Banner 2 (fin64), Food</td></tr>
+<tr><td><a href="toolbox.html">Two pointers</a></td><td>Small ranges (fin67), Circle</td></tr>
+<tr><td><a href="toolbox.html">Simulation & brute force</a></td><td>Good representative (fin2), Buying ads (fin59), Easy life</td></tr>
+</table></div>
+
+<h2>Shortest path</h2>
+<p class="muted-line">Topic page: <a href="shortest-path.html">Shortest path</a></p>
+<h3>Sky (fin59)</h3>
+<div class="prob">
+<div class="prob-row"><span class="prob-k">In short</span><div>Buildings are linked. You may step from u to v only if v is at most L higher than u. Find the fewest steps from s to t, or -1.</div></div>
+<div class="prob-row"><span class="prob-k">Type</span><div>Graph + 'fewest steps' + every step costs 1 → <b>BFS</b>. The height rule is a filter on edges.</div></div>
+<details class="prob-more"><summary>Show the idea</summary>
+<div class="prob-row"><span class="prob-k">Idea</span><div>Normal BFS from s. Inside the neighbour loop, skip v when <code>H[v] &gt; H[u] + L</code>.</div></div>
+<div class="prob-row"><span class="prob-k">Time</span><div>O(N + M)</div></div>
+<div class="prob-row"><span class="prob-k">Watch out</span><div>Going <i>down</i> is always allowed, only going <i>up</i> is limited. Print -1 when t is never reached.</div></div>
+<div class="prob-row"><span class="prob-k">Other way</span><div>Dijkstra with cost 1 per edge also works (slower, same answer).</div></div>
+</details>
+<details class="prob-more"><summary>Show the pseudocode</summary>
+<script type="text/plain" data-code="pseudo">
+dist[all] = -1; dist[s] = 0; push s
+while queue not empty:
+    u = pop
+    for v in adj[u]:
+        if H[v] > H[u] + L: skip      <- the only change
+        if dist[v] == -1: dist[v] = dist[u] + 1; push v
+print dist[t]
+</script>
+</details>
+</div>
+<h3>Tunnel</h3>
+<div class="prob">
+<div class="prob-row"><span class="prob-k">In short</span><div>Tunnels have a max height. A car of height h drives from s to t. Fewest tunnels used, or -1.</div></div>
+<div class="prob-row"><span class="prob-k">Type</span><div>Graph + fewest edges + an edge is usable only if tall enough → <b>BFS / Dijkstra with step cost 1</b> and an edge filter.</div></div>
+<details class="prob-more"><summary>Show the idea</summary>
+<div class="prob-row"><span class="prob-k">Idea</span><div>Run shortest path from s. Skip any tunnel with <code>maxHeight &lt; carHeight</code>.</div></div>
+<div class="prob-row"><span class="prob-k">Time</span><div>O((N + M) log N) with the set version</div></div>
+<div class="prob-row"><span class="prob-k">Watch out</span><div>s, t and the car height are read <b>after</b> the edges. Nodes are 1-indexed in the input.</div></div>
+<div class="prob-row"><span class="prob-k">Other way</span><div>Plain BFS (queue) is enough because every step costs 1.</div></div>
+</details>
+<details class="prob-more"><summary>Show the pseudocode</summary>
+<script type="text/plain" data-code="pseudo">
+d[all] = INF; d[s] = 0
+shortest-path loop:
+    for each tunnel (u, v, maxH):
+        if maxH < carHeight: skip
+        relax d[v] = d[u] + 1
+print d[t] or -1
+</script>
+</details>
+</div>
+
+<h2>MST & DSU</h2>
+<p class="muted-line">Topic page: <a href="mst.html">MST & DSU</a></p>
+<h3>Roads (fin61)</h3>
+<div class="prob">
+<div class="prob-row"><span class="prob-k">In short</span><div>Each road has a minimum speed. A car drives at most speed S. Each road has a minimum speed. For each question (a, b), can the car get from a to b?</div></div>
+<div class="prob-row"><span class="prob-k">Type</span><div>'Can I get there?' using only some edges → <b>DSU</b> (join allowed roads, then compare leaders).</div></div>
+<details class="prob-more"><summary>Show the idea</summary>
+<div class="prob-row"><span class="prob-k">Idea</span><div>Join every road whose <code>minSpeed &lt;= S</code>. Answer yes if a and b have the same leader.</div></div>
+<div class="prob-row"><span class="prob-k">Time</span><div>O(M α(N))</div></div>
+<div class="prob-row"><span class="prob-k">Watch out</span><div>Print lowercase <code>yes</code> / <code>no</code>. S is the same for every question, so build the DSU once.</div></div>
+<div class="prob-row"><span class="prob-k">Other way</span><div>BFS from a over allowed roads, check if b is reached.</div></div>
+</details>
+<details class="prob-more"><summary>Show the pseudocode</summary>
+<script type="text/plain" data-code="pseudo">
+make every city its own group
+for each road (u, v, minSpeed):
+    if minSpeed <= S: join(u, v)
+if leader(a) == leader(b): yes else no
+</script>
+</details>
+</div>
+<h3>Nano (Kruskal into K groups)</h3>
+<div class="prob">
+<div class="prob-row"><span class="prob-k">In short</span><div>Connect N points into exactly K groups with minimum total cost.</div></div>
+<div class="prob-row"><span class="prob-k">Type</span><div>'Connect cheaply' → <b>MST / Kruskal</b>. 'K groups' = stop early.</div></div>
+<details class="prob-more"><summary>Show the idea</summary>
+<div class="prob-row"><span class="prob-k">Idea</span><div>Normal Kruskal, but every successful join lowers the group count by 1. Stop when it reaches K.</div></div>
+<div class="prob-row"><span class="prob-k">Time</span><div>O(M log M)</div></div>
+<div class="prob-row"><span class="prob-k">Watch out</span><div>Use <code>long long</code> for the total if costs are big. Check <code>groups == K</code> <i>before</i> taking the next edge.</div></div>
+<div class="prob-row"><span class="prob-k">Other way</span><div>Build the full MST, then remove the K-1 most expensive MST edges: same total.</div></div>
+</details>
+<details class="prob-more"><summary>Show the pseudocode</summary>
+<script type="text/plain" data-code="pseudo">
+sort edges by cost
+groups = N
+for each edge (u, v, w):
+    if groups == K: stop          <- the only change
+    if join(u, v): total += w; groups -= 1
+print total
+</script>
+</details>
+</div>
+
+<h2>DP & prefix sums</h2>
+<p class="muted-line">Topic page: <a href="dp.html">DP & prefix sums</a></p>
+<h3>Best price (2D prefix sums)</h3>
+<div class="prob">
+<div class="prob-row"><span class="prob-k">In short</span><div>Pick a rectangle of land with area at least A. Find the cheapest total price (or -1 if none is big enough).</div></div>
+<div class="prob-row"><span class="prob-k">Type</span><div>Many rectangle sums → <b>2D prefix sums</b> so each rectangle costs O(1).</div></div>
+<details class="prob-more"><summary>Show the idea</summary>
+<div class="prob-row"><span class="prob-k">Idea</span><div>Build P once. Then try every rectangle (rows r1..r2, columns c1..c2), skip it if the area is &lt; A, and read its price from P.</div></div>
+<div class="prob-row"><span class="prob-k">Time</span><div>O(W² L²) rectangles, each O(1)</div></div>
+<div class="prob-row"><span class="prob-k">Watch out</span><div>Use 1-indexed P with row 0 and column 0 equal to 0. The corner P[r1-1][c1-1] was subtracted twice, so add it back once.</div></div>
+<div class="prob-row"><span class="prob-k">Other way</span><div>Loop sizes (h, w) then top-left (r, c), with r2 = r + h - 1: same work, different loop order.</div></div>
+</details>
+<details class="prob-more"><summary>Show the pseudocode</summary>
+<script type="text/plain" data-code="pseudo">
+P[r][c] = sum of the rectangle (1,1)..(r,c)
+P[r][c] = a[r][c] + P[r-1][c] + P[r][c-1] - P[r-1][c-1]
+best = -1
+for r1 <= r2, c1 <= c2:
+    if (r2-r1+1)*(c2-c1+1) < A: skip
+    price = P[r2][c2] - P[r1-1][c2] - P[r2][c1-1] + P[r1-1][c1-1]
+    if best == -1 or price < best: best = price
+print best
+</script>
+</details>
+</div>
+<h3>Secret (repeated subsequence)</h3>
+<div class="prob">
+<div class="prob-row"><span class="prob-k">In short</span><div>Find the longest subsequence that appears twice in S, using different positions for each copy.</div></div>
+<div class="prob-row"><span class="prob-k">Type</span><div>Two 'strings' (S and S again) + longest common… → <b>LCS DP</b>.</div></div>
+<details class="prob-more"><summary>Show the idea</summary>
+<div class="prob-row"><span class="prob-k">Idea</span><div>LCS of S with itself, but a letter may not match with itself: match only when <code>i != j</code>.</div></div>
+<div class="prob-row"><span class="prob-k">Time</span><div>O(N²)</div></div>
+<div class="prob-row"><span class="prob-k">Watch out</span><div>The table is 1-indexed (row 0 = empty), the string is 0-indexed, so letter i is <code>S[i-1]</code>.</div></div>
+<div class="prob-row"><span class="prob-k">Other way</span><div>None simpler: this is the standard trick.</div></div>
+</details>
+<details class="prob-more"><summary>Show the pseudocode</summary>
+<script type="text/plain" data-code="pseudo">
+A[i][j] = answer using first i letters (copy 1) and first j letters (copy 2)
+A[0][*] = A[*][0] = 0
+for i = 1..N, j = 1..N:
+    if S[i-1] == S[j-1] and i != j: A[i][j] = A[i-1][j-1] + 1
+    else: A[i][j] = max(A[i-1][j], A[i][j-1])
+print A[N][N]
+</script>
+</details>
+</div>
+
+<h2>Greedy</h2>
+<p class="muted-line">Topic page: <a href="greedy.html">Greedy</a></p>
+<h3>Water (fin59)</h3>
+<div class="prob">
+<div class="prob-row"><span class="prob-k">In short</span><div>Each person takes the fullest bottle, drinks some, gives it back. Add up the weight you carry.</div></div>
+<div class="prob-row"><span class="prob-k">Type</span><div>'Always pick the largest' again and again → <b>max-heap (priority_queue)</b>.</div></div>
+<details class="prob-more"><summary>Show the idea</summary>
+<div class="prob-row"><span class="prob-k">Idea</span><div>Pop the biggest bottle, add it to the carried total, push back what is left.</div></div>
+<div class="prob-row"><span class="prob-k">Time</span><div>O((N + M) log N)</div></div>
+<div class="prob-row"><span class="prob-k">Watch out</span><div>Take the modulo exactly as the statement says. Never push a negative amount.</div></div>
+<div class="prob-row"><span class="prob-k">Other way</span><div>Sorting again after every person is too slow for big M.</div></div>
+</details>
+<details class="prob-more"><summary>Show the pseudocode</summary>
+<script type="text/plain" data-code="pseudo">
+push all bottles in a max-heap
+for each person drinking d:
+    x = pop biggest
+    carried = (carried + x % 7919) % 7919
+    push max(0, x - d)
+print carried
+</script>
+</details>
+</div>
+<h3>Coupons (fin62)</h3>
+<div class="prob">
+<div class="prob-row"><span class="prob-k">In short</span><div>Pay W using coupons of values C[0..n-1] (sorted). Use the biggest first.</div></div>
+<div class="prob-row"><span class="prob-k">Type</span><div>'Always take the biggest' with normal money values → <b>greedy</b> with <code>/</code> and <code>%</code>.</div></div>
+<details class="prob-more"><summary>Show the idea</summary>
+<div class="prob-row"><span class="prob-k">Idea</span><div>From the biggest coupon down: take as many as fit, keep the rest.</div></div>
+<div class="prob-row"><span class="prob-k">Time</span><div>O(n)</div></div>
+<div class="prob-row"><span class="prob-k">Watch out</span><div>Use <code>long long</code> if W is big. Check that the input order really is small to big.</div></div>
+<div class="prob-row"><span class="prob-k">Other way</span><div>Coin-change DP if the values were weird (greedy can fail then).</div></div>
+</details>
+<details class="prob-more"><summary>Show the pseudocode</summary>
+<script type="text/plain" data-code="pseudo">
+for i = n-1 down to 0:
+    used = W / C[i]
+    W = W % C[i]
+    (record or add used)
+print the result
+</script>
+</details>
+</div>
+<h3>Necklace (fin63)</h3>
+<div class="prob">
+<div class="prob-row"><span class="prob-k">In short</span><div>Choose as many intervals as possible with no two touching or overlapping.</div></div>
+<div class="prob-row"><span class="prob-k">Type</span><div>'As many as possible' + intervals → <b>greedy, sort by end</b>.</div></div>
+<details class="prob-more"><summary>Show the idea</summary>
+<div class="prob-row"><span class="prob-k">Idea</span><div>Sort by end. Take an interval if it starts after the last one you took ends.</div></div>
+<div class="prob-row"><span class="prob-k">Time</span><div>O(M log M)</div></div>
+<div class="prob-row"><span class="prob-k">Watch out</span><div>Sharing an endpoint counts as overlap here, so use <code>&gt;</code> and not <code>&gt;=</code>.</div></div>
+<div class="prob-row"><span class="prob-k">Other way</span><div>DP over intervals sorted by end (slower, same answer).</div></div>
+</details>
+<details class="prob-more"><summary>Show the pseudocode</summary>
+<script type="text/plain" data-code="pseudo">
+sort intervals by (end, start)
+lastEnd = -infinity; count = 0
+for (a, b) in intervals:
+    if a > lastEnd: count += 1; lastEnd = b
+print count
+</script>
+</details>
+</div>
+
+<h2>Binary search & sets</h2>
+<p class="muted-line">Topic page: <a href="binary-search.html">Binary search & sets</a></p>
+<h3>Nice pairs (fin62)</h3>
+<div class="prob">
+<div class="prob-row"><span class="prob-k">In short</span><div>Count pairs of papers with different colours and total weight exactly L.</div></div>
+<div class="prob-row"><span class="prob-k">Type</span><div>'Does a partner exist?' → <b>set lookup</b>.</div></div>
+<details class="prob-more"><summary>Show the idea</summary>
+<div class="prob-row"><span class="prob-k">Idea</span><div>Put every (weight, colour) in a set. For each paper, look for (L - w, other colour). Count only <code>other &gt; c</code> so each pair counts once.</div></div>
+<div class="prob-row"><span class="prob-k">Time</span><div>O(N log N)</div></div>
+<div class="prob-row"><span class="prob-k">Watch out</span><div>Without <code>other &gt; c</code> every pair is counted twice. Colours must be different.</div></div>
+<div class="prob-row"><span class="prob-k">Other way</span><div>A count array <code>cnt[colour][weight]</code> if weights are small.</div></div>
+</details>
+<details class="prob-more"><summary>Show the pseudocode</summary>
+<script type="text/plain" data-code="pseudo">
+have = set of (w, c)
+for each (w, c):
+    for other in 1..3 with other > c:
+        if (L - w, other) in have: count += 1
+print count
+</script>
+</details>
+</div>
+<h3>Matching items (fin64)</h3>
+<div class="prob">
+<div class="prob-row"><span class="prob-k">In short</span><div>Sorted prices P. For a query (x, y): how many items cost at most P[x] + y?</div></div>
+<div class="prob-row"><span class="prob-k">Type</span><div>Sorted array + 'how many &lt;= value' → <b>upper_bound</b>.</div></div>
+<details class="prob-more"><summary>Show the idea</summary>
+<div class="prob-row"><span class="prob-k">Idea</span><div>upper_bound gives the first price above the limit; its index is the count.</div></div>
+<div class="prob-row"><span class="prob-k">Time</span><div>O((N + Q) log N)</div></div>
+<div class="prob-row"><span class="prob-k">Watch out</span><div>x is 1-indexed. Use <code>long long</code> for P[x-1] + y.</div></div>
+<div class="prob-row"><span class="prob-k">Other way</span><div>Two pointers if the queries were sorted too.</div></div>
+</details>
+<details class="prob-more"><summary>Show the pseudocode</summary>
+<script type="text/plain" data-code="pseudo">
+sort P (if not already)
+for each query (x, y):
+    limit = P[x-1] + y
+    print upper_bound(P, limit) - P.begin()
+</script>
+</details>
+</div>
+<h3>Pair</h3>
+<div class="prob">
+<div class="prob-row"><span class="prob-k">In short</span><div>Count pairs i &lt; j whose sum is within T of G: G - T &lt;= p[i] + p[j] &lt;= G + T.</div></div>
+<div class="prob-row"><span class="prob-k">Type</span><div>Sorted + 'how many in a range' → <b>lower_bound / upper_bound</b>.</div></div>
+<details class="prob-more"><summary>Show the idea</summary>
+<div class="prob-row"><span class="prob-k">Idea</span><div>Sort. For each i, the partner must lie in [G-T-p[i], G+T-p[i]]; count it in the part right of i.</div></div>
+<div class="prob-row"><span class="prob-k">Time</span><div>O(N log N)</div></div>
+<div class="prob-row"><span class="prob-k">Watch out</span><div>Search only right of i (each pair once). The answer can be huge: <code>long long</code>.</div></div>
+<div class="prob-row"><span class="prob-k">Other way</span><div>Two pointers from both ends (count ≤ hi minus count ≤ lo-1).</div></div>
+</details>
+<details class="prob-more"><summary>Show the pseudocode</summary>
+<script type="text/plain" data-code="pseudo">
+sort p
+for i in 0..n-1:
+    ans += upper_bound(p[i+1..], G+T-p[i]) - lower_bound(p[i+1..], G-T-p[i])
+print ans
+</script>
+</details>
+</div>
+<h3>Smart phone shop</h3>
+<div class="prob">
+<div class="prob-row"><span class="prob-k">In short</span><div>Each customer wants the phone with the smallest value ≥ y for one property. Sell it (it is gone). Print its price or 0.</div></div>
+<div class="prob-row"><span class="prob-k">Type</span><div>'Smallest ≥ y' + items disappear → <b>set + lower_bound + erase</b>.</div></div>
+<details class="prob-more"><summary>Show the idea</summary>
+<div class="prob-row"><span class="prob-k">Idea</span><div>Keep one set per property. Find with lower_bound, then erase that phone from all three sets.</div></div>
+<div class="prob-row"><span class="prob-k">Time</span><div>O((N + K) log N)</div></div>
+<div class="prob-row"><span class="prob-k">Watch out</span><div>Erase from <b>all</b> sets, not only the one you searched.</div></div>
+<div class="prob-row"><span class="prob-k">Other way</span><div>None simpler that is fast enough.</div></div>
+</details>
+<details class="prob-more"><summary>Show the pseudocode</summary>
+<script type="text/plain" data-code="pseudo">
+for each property k: set k = {(value, id)}
+for each customer (x, y):
+    it = set[x].lower_bound((y, -1))
+    if none: print 0; continue
+    print price[id]; erase id from all three sets
+</script>
+</details>
+</div>
+
+<h2>Counting</h2>
+<p class="muted-line">Topic page: <a href="toolbox.html">Counting</a></p>
+<h3>Codes (fin61)</h3>
+<div class="prob">
+<div class="prob-row"><span class="prob-k">In short</span><div>Look at |a[i] - a[i+1]| and |a[i] - a[i+2]|. Print the most frequent difference (smallest on a tie).</div></div>
+<div class="prob-row"><span class="prob-k">Type</span><div>'Most frequent' + small values (≤ 20000) → <b>count array</b>.</div></div>
+<details class="prob-more"><summary>Show the idea</summary>
+<div class="prob-row"><span class="prob-k">Idea</span><div>Count every difference, then scan from small to big keeping the strict maximum.</div></div>
+<div class="prob-row"><span class="prob-k">Time</span><div>O(N + 20000)</div></div>
+<div class="prob-row"><span class="prob-k">Watch out</span><div>Strictly bigger keeps the smaller value on a tie. Mind the <code>i+2 &lt; n</code> bound.</div></div>
+<div class="prob-row"><span class="prob-k">Other way</span><div>map&lt;int,int&gt; instead of an array.</div></div>
+</details>
+<details class="prob-more"><summary>Show the pseudocode</summary>
+<script type="text/plain" data-code="pseudo">
+cnt[0..20000] = 0
+for i: cnt[|a[i]-a[i+1]|]++ ; if i+2 < n: cnt[|a[i]-a[i+2]|]++
+best = 0
+for d = 0..20000: if cnt[d] > cnt[best]: best = d
+print best
+</script>
+</details>
+</div>
+<h3>Tripple (fin63)</h3>
+<div class="prob">
+<div class="prob-row"><span class="prob-k">In short</span><div>How many different values appear at least 3 times?</div></div>
+<div class="prob-row"><span class="prob-k">Type</span><div>'How many times does it appear' → <b>counting with a map</b>.</div></div>
+<details class="prob-more"><summary>Show the idea</summary>
+<div class="prob-row"><span class="prob-k">Idea</span><div>Count every value, then count how many have count ≥ 3.</div></div>
+<div class="prob-row"><span class="prob-k">Time</span><div>O(N log N)</div></div>
+<div class="prob-row"><span class="prob-k">Watch out</span><div>Values go up to 10⁹, so use a map, not an array.</div></div>
+<div class="prob-row"><span class="prob-k">Other way</span><div>Sort and count runs of equal values.</div></div>
+</details>
+<details class="prob-more"><summary>Show the pseudocode</summary>
+<script type="text/plain" data-code="pseudo">
+cnt = map
+for v in input: cnt[v] += 1
+answer = number of v with cnt[v] >= 3
+print answer
+</script>
+</details>
+</div>
+<h3>Banner (fin64)</h3>
+<div class="prob">
+<div class="prob-row"><span class="prob-k">In short</span><div>Two poles of the same height hold a banner, with no pole of that height between them. Find the widest banner (or -1).</div></div>
+<div class="prob-row"><span class="prob-k">Type</span><div>'Nearest earlier equal value' → remember the <b>last time</b> you saw each height.</div></div>
+<details class="prob-more"><summary>Show the idea</summary>
+<div class="prob-row"><span class="prob-k">Idea</span><div>The only valid partner for pole i is the latest earlier pole with the same height (any older one has that pole in between).</div></div>
+<div class="prob-row"><span class="prob-k">Time</span><div>O(N log N)</div></div>
+<div class="prob-row"><span class="prob-k">Watch out</span><div>Update last[h] <b>after</b> using it.</div></div>
+<div class="prob-row"><span class="prob-k">Other way</span><div>Sort (height, index) pairs and compare neighbours inside each group.</div></div>
+</details>
+<details class="prob-more"><summary>Show the pseudocode</summary>
+<script type="text/plain" data-code="pseudo">
+last = map
+best = -1
+for i, h:
+    if h in last: best = max(best, i - last[h])
+    last[h] = i
+print best
+</script>
+</details>
+</div>
+<h3>Banner 2 (fin64)</h3>
+<div class="prob">
+<div class="prob-row"><span class="prob-k">In short</span><div>Pick positions a &lt; b with |H[a] - H[b]| ≤ K and no position between them has H[a] or H[b]. Maximise b - a.</div></div>
+<div class="prob-row"><span class="prob-k">Type</span><div>For each pole, the partner of height h can only be the latest h → <b>last-seen map</b>.</div></div>
+<details class="prob-more"><summary>Show the idea</summary>
+<div class="prob-row"><span class="prob-k">Idea</span><div>At b, for each height h in H[b]-K..H[b]+K, the best a is the last time h appeared. It is valid only if H[b] did not appear after it.</div></div>
+<div class="prob-row"><span class="prob-k">Time</span><div>O(N · K)</div></div>
+<div class="prob-row"><span class="prob-k">Watch out</span><div>Update last[H[b]] <b>after</b> checking.</div></div>
+<div class="prob-row"><span class="prob-k">Other way</span><div>O(N²) brute force for small N (useful to test against).</div></div>
+</details>
+<details class="prob-more"><summary>Show the pseudocode</summary>
+<script type="text/plain" data-code="pseudo">
+last = empty map
+for b = 0..n-1:
+    prevSame = last[H[b]]
+    for h in H[b]-K .. H[b]+K:
+        a = last[h]
+        if h not in last or prevSame > a: skip
+        best = max(best, b - a)
+    last[H[b]] = b
+print best
+</script>
+</details>
+</div>
+<h3>Food</h3>
+<div class="prob">
+<div class="prob-row"><span class="prob-k">In short</span><div>Print every value that appears the most times, in increasing order.</div></div>
+<div class="prob-row"><span class="prob-k">Type</span><div>'Most frequent' → <b>sort and count runs</b>.</div></div>
+<details class="prob-more"><summary>Show the idea</summary>
+<div class="prob-row"><span class="prob-k">Idea</span><div>Sort. One pass finds the biggest run. A second pass prints each value whose run equals it.</div></div>
+<div class="prob-row"><span class="prob-k">Time</span><div>O(N log N)</div></div>
+<div class="prob-row"><span class="prob-k">Watch out</span><div>Print all tied values, separated by spaces.</div></div>
+<div class="prob-row"><span class="prob-k">Other way</span><div>map&lt;int,int&gt; counts, then two loops.</div></div>
+</details>
+<details class="prob-more"><summary>Show the pseudocode</summary>
+<script type="text/plain" data-code="pseudo">
+sort a
+maxCount = longest run of equal values
+for each run (value, length):
+    if length == maxCount: print value
+</script>
+</details>
+</div>
+
+<h2>Two pointers</h2>
+<p class="muted-line">Topic page: <a href="toolbox.html">Two pointers</a></p>
+<h3>Small ranges (fin67)</h3>
+<div class="prob">
+<div class="prob-row"><span class="prob-k">In short</span><div>Choose a range of length L. Cover as many points as possible.</div></div>
+<div class="prob-row"><span class="prob-k">Type</span><div>Sorted + 'max − min ≤ L' → <b>two pointers</b>.</div></div>
+<details class="prob-more"><summary>Show the idea</summary>
+<div class="prob-row"><span class="prob-k">Idea</span><div>Sort. Move r forward; while the window is too wide, move l forward.</div></div>
+<div class="prob-row"><span class="prob-k">Time</span><div>O(N log N)</div></div>
+<div class="prob-row"><span class="prob-k">Watch out</span><div>Equal points all count. The window is valid when the width is ≤ L.</div></div>
+<div class="prob-row"><span class="prob-k">Other way</span><div>For each i, upper_bound(x[i] + L) - i.</div></div>
+</details>
+<details class="prob-more"><summary>Show the pseudocode</summary>
+<script type="text/plain" data-code="pseudo">
+sort x
+l = 0
+for r in 0..n-1:
+    while x[r] - x[l] > L: l += 1
+    best = max(best, r - l + 1)
+print best
+</script>
+</details>
+</div>
+<h3>Circle</h3>
+<div class="prob">
+<div class="prob-row"><span class="prob-k">In short</span><div>Scenes in a circle, each with monsters. With H health, find the most scenes you can clear in a row.</div></div>
+<div class="prob-row"><span class="prob-k">Type</span><div>Longest block with sum ≤ H, on a circle → <b>sliding window</b> (here a simple double loop, N ≤ 1000).</div></div>
+<details class="prob-more"><summary>Show the idea</summary>
+<div class="prob-row"><span class="prob-k">Idea</span><div>Try every start, extend while the sum stays ≤ H; wrap around with <code>% n</code>.</div></div>
+<div class="prob-row"><span class="prob-k">Time</span><div>O(N²), fine for N ≤ 1000</div></div>
+<div class="prob-row"><span class="prob-k">Watch out</span><div>Do not go past n scenes. Use <code>long long</code> for the sum.</div></div>
+<div class="prob-row"><span class="prob-k">Other way</span><div>Double the array and use two pointers for O(N).</div></div>
+</details>
+<details class="prob-more"><summary>Show the pseudocode</summary>
+<script type="text/plain" data-code="pseudo">
+for s in 0..n-1:
+    sum = 0
+    for len = 1..n:
+        sum += x[(s + len - 1) % n]
+        if sum > H: stop
+        ans = max(ans, len)
+print ans
+</script>
+</details>
+</div>
+
+<h2>Simulation & brute force</h2>
+<p class="muted-line">Topic page: <a href="toolbox.html">Simulation & brute force</a></p>
+<h3>Good representative (fin2)</h3>
+<div class="prob">
+<div class="prob-row"><span class="prob-k">In short</span><div>For each cell, average |x - y| over every other cell in its row and column. Print the cell with the smallest average (first one on a tie).</div></div>
+<div class="prob-row"><span class="prob-k">Type</span><div>N, M ≤ 20 → <b>brute force</b> every cell.</div></div>
+<details class="prob-more"><summary>Show the idea</summary>
+<div class="prob-row"><span class="prob-k">Idea</span><div>Every cell has the same number of neighbours (N + M − 2), so compare the totals instead of averages: no fractions.</div></div>
+<div class="prob-row"><span class="prob-k">Time</span><div>O(N · M · (N + M))</div></div>
+<div class="prob-row"><span class="prob-k">Watch out</span><div>Use strict <code>&lt;</code> so the first minimum wins. Skip the cell itself.</div></div>
+<div class="prob-row"><span class="prob-k">Other way</span><div>Compute with doubles: works, but comparing totals is safer.</div></div>
+</details>
+<details class="prob-more"><summary>Show the pseudocode</summary>
+<script type="text/plain" data-code="pseudo">
+for each cell (i, j):
+    total = sum |a[i][j] - a[i][c]| for c != j
+          + sum |a[i][j] - a[r][j]| for r != i
+    if total < bestTotal: remember this cell
+print its value
+</script>
+</details>
+</div>
+<h3>Buying ads (fin59)</h3>
+<div class="prob">
+<div class="prob-row"><span class="prob-k">In short</span><div>Each buyer picks the cheapest slot with space left in [s, t]. Print the price or -1.</div></div>
+<div class="prob-row"><span class="prob-k">Type</span><div>Rules applied one request at a time, small limits → <b>simulation</b>.</div></div>
+<details class="prob-more"><summary>Show the idea</summary>
+<div class="prob-row"><span class="prob-k">Idea</span><div>For each request, scan s..t for the cheapest slot that still has space. Use it (space − 1).</div></div>
+<div class="prob-row"><span class="prob-k">Time</span><div>O(L · N)</div></div>
+<div class="prob-row"><span class="prob-k">Watch out</span><div>Remember to decrease the space. Slots are 1-indexed.</div></div>
+<div class="prob-row"><span class="prob-k">Other way</span><div>Segment tree for big limits (not needed here).</div></div>
+</details>
+<details class="prob-more"><summary>Show the pseudocode</summary>
+<script type="text/plain" data-code="pseudo">
+for each request (s, t):
+    best = -1
+    for i in s..t: if space[i] > 0 and (best == -1 or cost[i] < cost[best]): best = i
+    if best == -1: print -1
+    else: print cost[best]; space[best] -= 1
+</script>
+</details>
+</div>
+<h3>Easy life</h3>
+<div class="prob">
+<div class="prob-row"><span class="prob-k">In short</span><div>Accept job requests in order unless any day would go above 6 hours. Count accepted jobs.</div></div>
+<div class="prob-row"><span class="prob-k">Type</span><div>Only 31 days → <b>simulation</b>.</div></div>
+<details class="prob-more"><summary>Show the idea</summary>
+<div class="prob-row"><span class="prob-k">Idea</span><div>For each job, check every day a..b. If all fit, add the hours.</div></div>
+<div class="prob-row"><span class="prob-k">Time</span><div>O(N · 31)</div></div>
+<div class="prob-row"><span class="prob-k">Watch out</span><div>Check all the days first, then add. Do not add halfway.</div></div>
+<div class="prob-row"><span class="prob-k">Other way</span><div>None needed.</div></div>
+</details>
+<details class="prob-more"><summary>Show the pseudocode</summary>
+<script type="text/plain" data-code="pseudo">
+hours[1..31] = 0
+for each job (a, b, h):
+    if every day d in a..b has hours[d] + h <= 6:
+        add h to each of those days; accept += 1
+print accept
+</script>
+</details>
+</div>
+
+</main>
+</div>
+<script src="assets/site.js"></script>
+<script src="assets/viz.js"></script>
+</body>
+</html>
