@@ -11,7 +11,7 @@
 <nav class="toc" id="toc"></nav>
 <main>
 <div class="kicker">Topic</div>
-<h1>🗺️ Shortest path (BFS &amp; Dijkstra)</h1>
+<h1>Shortest path (BFS &amp; Dijkstra)</h1>
 <p class="lead">Dots (cities, rooms, cells) connected by lines (roads, tunnels, moves). Find the cheapest way from A to B.</p>
 <div class="facts"><div><span class="k">Use when</span><span class="v">fewest steps (BFS) or smallest total cost (Dijkstra)</span></div><div><span class="k">Speed</span><span class="v">BFS O(N + M) · Dijkstra O(M log N)</span></div><div><span class="k">Key idea</span><span class="v">BFS = queue wave · Dijkstra = always continue from the closest</span></div><div><span class="k">Template</span><span class="v"><a href="templates.html#t-bfs">1_graph_bfs</a> · <a href="templates.html#t-dijkstra">2_dijkstra</a></span></div></div>
 
@@ -115,7 +115,8 @@ print dist[target]               ← still INF → impossible
 <script type="text/plain" data-code="cpp">
 const long long INF = 1e18;
 vector<long long> dist(n + 1, INF);
-priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<>> pq;   // min-heap
+using Item = pair<long long, int>;                     // (distance, node)
+priority_queue<Item, vector<Item>, greater<Item>> pq;  // min-heap
 dist[s] = 0;
 pq.push({0, s});
 while (!pq.empty()) {
@@ -131,15 +132,15 @@ while (!pq.empty()) {
 }
 cout << (dist[t] == INF ? -1 : dist[t]) << "\n";
 </script>
-<div class="box idea"><span class="label">💡 Set version (another common style)</span>
+<div class="box idea"><span class="label">Set version (another common style)</span>
 Some people use <code>set&lt;pair&lt;long long,int&gt;&gt;</code> instead of a heap: erase the old pair, insert the new one, take <code>*s.begin()</code>.
 Same speed, same answers. Use whichever you remember.</div>
 
 <h2>Twists and where to change the code</h2>
 <table>
   <tr><th>The statement says…</th><th>Change</th></tr>
-  <tr><td>"a car of height h can't use tunnels lower than h"</td><td>at ✏️: <code>if (w &lt; h) continue;</code> (filter edges)</td></tr>
-  <tr><td>"you can only climb up at most L"</td><td>at ✏️: <code>if (H[v] &gt; H[u] + L) continue;</code></td></tr>
+  <tr><td>"a car of height h can't use tunnels lower than h"</td><td>at the highlighted line: <code>if (w &lt; h) continue;</code> (filter edges)</td></tr>
+  <tr><td>"you can only climb up at most L"</td><td>at the highlighted line: <code>if (H[v] &gt; H[u] + L) continue;</code></td></tr>
   <tr><td>"print −1 if you can't reach"</td><td>check <code>dist[t] == -1</code> (BFS) or <code>== INF</code> (Dijkstra)</td></tr>
   <tr><td>several starting points (e.g. fires, exits)</td><td><b>multi-source</b>: push ALL starts with dist 0 before the loop</td></tr>
   <tr><td>"print the path"</td><td>store <code>par[v] = u</code> when you update; walk back from t</td></tr>

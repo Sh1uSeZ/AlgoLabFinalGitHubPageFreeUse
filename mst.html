@@ -11,7 +11,7 @@
 <nav class="toc" id="toc"></nav>
 <main>
 <div class="kicker">Topic</div>
-<h1>🔗 MST &amp; DSU</h1>
+<h1>MST &amp; DSU</h1>
 <p class="lead">Connect every dot using the cheapest set of lines, with no wasted loops. The helper that makes it fast
   (DSU, "who is in my group?") is useful on its own too.</p>
 <div class="facts"><div><span class="k">Use when</span><span class="v">connect everything cheapest · K groups · "are A and B connected?"</span></div><div><span class="k">Speed</span><span class="v">O(M log M) for the sort; DSU is almost O(1)</span></div><div><span class="k">Key idea</span><span class="v">cheapest edge first; skip it if both ends have the same leader</span></div><div><span class="k">Template</span><span class="v"><a href="templates.html#t-dsu">3_dsu_kruskal.cpp</a></span></div></div>
@@ -43,7 +43,7 @@
 </ol>
 <p>Step through it. Colours show the groups. Change "Stop when groups =" to 2 or 3 to see the <b>K groups</b> version.</p>
 <div data-viz="kruskal"></div>
-<div class="box idea"><span class="label">💡 Why stop at K groups?</span>
+<div class="box idea"><span class="label">Why stop at K groups?</span>
 Each edge you take merges 2 groups into 1, so <code>groups</code> goes down by 1. Kruskal takes the cheapest
 merges first, so stopping when <code>groups == K</code> gives the cheapest way to end with exactly K groups.
 Every edge you <i>didn't</i> take would only have merged groups you want to keep apart.</div>
@@ -91,7 +91,10 @@ print total
 using namespace std;
 
 vector<int> parent;
-int findLeader(int x) { return parent[x] == x ? x : parent[x] = findLeader(parent[x]); }
+int findLeader(int x) {
+    if (parent[x] == x) return x;
+    return parent[x] = findLeader(parent[x]);
+}
 bool join(int a, int b) {
     a = findLeader(a); b = findLeader(b);
     if (a == b) return false;
@@ -124,7 +127,8 @@ int main() {
     int groups = n;
     for (auto &e : edges) {
         if (groups == k) break;                     // ✏️ [D] stop condition
-        // if (e.len > S) continue;                 // ✏️ [E] skip edges that aren't allowed
+        // ✏️ [E] skip edges that aren't allowed:
+        // if (e.len > S) continue;
         if (join(e.a, e.b)) {
             total += e.c;                           // ✏️ [F] what to record
             groups--;
@@ -157,7 +161,7 @@ for (auto &e : edges)
     if (e.len <= S) join(e.a, e.b);     // no sorting, no total needed
 cout << (findLeader(A) == findLeader(B) ? "yes" : "no") << "\n";
 </script>
-<div class="box tip"><span class="label">✏️ Many questions with different S?</span>
+<div class="box tip"><span class="label">Many questions with different S?</span>
 Sort the questions by S and the roads by length. Walk through them together, joining roads as S grows (offline queries).
 That's O((M + Q) log) instead of rebuilding the DSU every time.</div>
 
@@ -171,7 +175,8 @@ That's O((M + Q) log) instead of rebuilding the DSU every time.</div>
 </table>
 <script type="text/plain" data-code="cpp" data-title="Prim (alternative to Kruskal)">
 vector<bool> inTree(n + 1, false);
-priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<>> pq;
+using Item = pair<long long, int>;                     // (cost, node)
+priority_queue<Item, vector<Item>, greater<Item>> pq;  // min-heap
 pq.push({0, 1});                       // start anywhere, cost 0
 long long total = 0;
 while (!pq.empty()) {

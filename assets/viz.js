@@ -110,7 +110,7 @@
   }
 
   // ---------- graph drawing ----------
-  const PALETTE = ["#f4a261", "#2a9d8f", "#e76f51", "#8ab17d", "#9b5de5", "#00bbf9", "#f15bb5", "#c9a227"];
+  const PALETTE = ["#f8d5b0", "#b9e3e0", "#f6c4c4", "#d3e8c3", "#dccbf6", "#bfe0f6", "#f6cde3", "#ece0ad"];
   const EDGE_STYLE = {
     base: "stroke:var(--line);stroke-width:3",
     cand: "stroke:var(--accent);stroke-width:5",

@@ -20,7 +20,9 @@ int main() {
     sort(a.begin(), a.end());                       // small -> big
     // sort(a.begin(), a.end(), greater<long long>()); // big -> small
     // sort pairs by 2nd value:
-    // sort(v.begin(), v.end(), [](auto &x, auto &y){ return x.second < y.second; });
+    // sort(v.begin(), v.end(), [](auto &x, auto &y) {
+    //     return x.second < y.second;
+    // });
 
     // ---- COUNT how often each value appears (values can be huge) ----
     map<long long, int> cnt;
@@ -45,7 +47,8 @@ int main() {
 
     // ---- PRIORITY QUEUE: always take the biggest ----
     priority_queue<long long> pq(a.begin(), a.end());   // top() = biggest
-    // priority_queue<long long, vector<long long>, greater<long long>> minpq;  // top() = smallest
+    // smallest on top:
+    // priority_queue<long long, vector<long long>, greater<long long>> minpq;
 
     // ---- SET: sorted, can erase, find "smallest >= y" ----
     set<long long> s(a.begin(), a.end());

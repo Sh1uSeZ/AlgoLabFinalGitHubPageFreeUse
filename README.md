@@ -1,6 +1,6 @@
 # 📚 AlgoLab Library
 
-> **This website has no AI built in. It's like a library.** Static pages to read, visuals to click, templates to copy.
+> **This website has no AI built in. It's like a library.** Static pages to read, examples to try, templates to copy.
 
 A free, beginner-friendly guide to the algorithms that show up in programming-lab exams:
 
@@ -20,9 +20,13 @@ Every topic page has step-by-step interactive visuals (plain JavaScript, no libr
 pseudocode, a C++ template, a "twists" table, **alternative ways to solve**, common mistakes and practice questions.
 
 ## Finding things fast
-- Press **/** on any page (or the 🔍 button) to search every section.
-- Each topic has its own colour, a quick-facts card at the top, "Jump to" chips and a sidebar that follows your scroll.
-- The same kind of section always has the same icon: 🎯 when to use · 👀 see it · 💻 code · ✏️ twists · 🔁 alternatives · ⚠️ mistakes · 🏋️ practice.
+- Press **/** on any page (or the Search button) to search every section.
+- Each topic starts with a short "quick facts" box, and the left sidebar follows your scroll.
+- In code blocks, the softly highlighted lines are the ones you usually change.
+
+## Design
+Plain white pages, one accent colour, big readable code (no line over 80 characters).
+Long end-of-line comments are moved above their code line automatically (`assets/site.js`).
 
 ## Run it locally
 Open `index.html` in a browser, or:

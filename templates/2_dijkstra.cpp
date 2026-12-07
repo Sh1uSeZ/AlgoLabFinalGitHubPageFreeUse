@@ -12,7 +12,8 @@ vector<vector<pair<int, long long>>> adj;   // adj[u] = list of {v, cost}
 vector<long long> dijkstra(int s) {
     vector<long long> dist(n + 1, INF);
     // min-heap of {distance, node}
-    priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<long long, int>>> pq;
+    using Item = pair<long long, int>;
+    priority_queue<Item, vector<Item>, greater<Item>> pq;
     dist[s] = 0;
     pq.push({0, s});
     while (!pq.empty()) {
@@ -23,7 +24,8 @@ vector<long long> dijkstra(int s) {
         for (auto &e : adj[u]) {
             int v = e.first;
             long long w = e.second;
-            // add extra conditions here, e.g. if (limit[edge] < carHeight) continue;
+            // add extra conditions here, e.g.
+            //   if (limit[edge] < carHeight) continue;
             if (dist[u] + w < dist[v]) {
                 dist[v] = dist[u] + w;
                 pq.push({dist[v], v});

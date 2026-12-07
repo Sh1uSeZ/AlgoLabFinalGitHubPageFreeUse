@@ -40,12 +40,15 @@ int main() {
     for (int i = 0; i <= n; i++) parent[i] = i;     // everyone is their own leader
 
     // Kruskal: cheapest edge first
-    sort(edges.begin(), edges.end(), [](const Edge &x, const Edge &y) { return x.w < y.w; });
+    sort(edges.begin(), edges.end(), [](const Edge &x, const Edge &y) {
+        return x.w < y.w;
+    });
 
     long long total = 0;
     int groups = n;
     for (auto &e : edges) {
-        // if (groups == K) break;              // stop early if you want K groups
+        // stop early if you want K groups:
+        // if (groups == K) break;
         if (join(e.a, e.b)) {
             total += e.w;
             groups--;

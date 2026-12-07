@@ -28,7 +28,7 @@
   <li><b>Run the sample.</b> If it's wrong, print your array or table and compare it with your paper.</li>
 </ol>
 
-<div class="box idea"><span class="label">💡 The big secret</span>
+<div class="box idea"><span class="label">The big secret</span>
 Your code should do <b>exactly</b> what your hand did in step 2, just faster. If you can't do it by hand, you
 can't code it. Go back to step 2 with a smaller example.</div>
 
@@ -81,7 +81,8 @@ cnt[v] = how many times v appears      ← write what it MEANS
 for each number v: cnt[v] += 1
 best = -1
 for v from small to big:               ← small to big handles the tie rule
-    if cnt[v] > cnt[best]: best = v    ← strictly bigger, so ties keep the smaller v
+    if cnt[v] > cnt[best]:         ← strictly bigger: ties keep the smaller v
+        best = v
 print best
 </script>
 <p>Now the C++ is almost a translation:</p>
@@ -128,7 +129,7 @@ g++ -O2 -std=c++17 -o prog prog.cpp
 prog < sample1.txt          (Command Prompt)
 cmd /c ".\prog.exe < sample1.txt"     (PowerShell)
 </script>
-<div class="box warn"><span class="label">⚠️ PowerShell trap</span>
+<div class="box warn"><span class="label">PowerShell trap</span>
 <code>Get-Content sample.txt | .\prog.exe</code> can add an invisible character (a "BOM") at the start of the
 input. Then <code>cin &gt;&gt; n</code> fails, n is garbage, and your program crashes or prints nonsense even though
 your code is right. Use the <code>cmd /c "… &lt; file"</code> form above.</div>

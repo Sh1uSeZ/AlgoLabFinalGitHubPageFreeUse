@@ -11,7 +11,7 @@
 <nav class="toc" id="toc"></nav>
 <main>
 <div class="kicker">Topic</div>
-<h1>🧰 Toolbox</h1>
+<h1>Toolbox</h1>
 <p class="lead">Many test problems aren't "a big algorithm". They're one of these small tools plus a careful loop.
   Learn to recognise them and you'll finish those problems in 10 minutes.</p>
 <div class="facts"><div><span class="k">Use when</span><span class="v">counting, ranges, windows, "take the biggest", "use it and it's gone"</span></div><div><span class="k">Speed</span><span class="v">mostly O(N) or O(N log N)</span></div><div><span class="k">Key idea</span><span class="v">recognise the small tool; most problems are one tool + a careful loop</span></div><div><span class="k">Template</span><span class="v"><a href="templates.html#t-toolbox">5_sort_search_count.cpp</a></span></div></div>
@@ -78,9 +78,10 @@ for (int r = 0; r < n; r++) {
     while (*w.rbegin() - *w.begin() > L) w.erase(w.find(a[l++]));   // erase ONE copy
     best = max(best, r - l + 1);
 }
-// Alternative: if you may pick ANY items (not a block), sort first, then use the same window.
+// Alternative: if you may pick ANY items (not a block),
+// sort first, then use the same window.
 </script>
-<div class="box tip"><span class="label">🔁 Circular arrays</span>
+<div class="box tip"><span class="label">Circular arrays</span>
 If the list goes around in a circle (the last item is next to the first), <b>copy the array twice</b> (a + a) and only allow
 windows of length ≤ n. Or, if n is small, just try every start and walk forward up to n steps.</div>
 
@@ -130,7 +131,7 @@ if (it == s.end()) cout << "none\n";
 else { cout << *it << "\n"; s.erase(it); }    // erase(it) removes ONE copy
 // s.erase(value) would remove ALL copies of that value!
 </script>
-<div class="box idea"><span class="label">💡 Same item in several lists</span>
+<div class="box idea"><span class="label">Same item in several lists</span>
 If an item is in 3 sets (for example sorted by 3 different features) and it gets used, erase it from <b>all 3</b>.
 Store pairs <code>(value, id)</code> so you can find the exact item in the other sets.</div>
 <p><b>Lookup for pairs:</b> "is there an item with value L − w (and a different colour)?" → put everything in a <code>set&lt;pair&lt;int,int&gt;&gt;</code> and use <code>s.count({L - w, otherColour})</code>.</p>
@@ -158,8 +159,13 @@ Store pairs <code>(value, id)</code> so you can find the exact item in the other
 </table>
 <script type="text/plain" data-code="cpp" data-title="Row + column sums without re-adding every time">
 // precompute once, then each cell is O(1)
-for (int i = 0; i < R; i++) for (int j = 0; j < C; j++) { rowSum[i] += g[i][j]; colSum[j] += g[i][j]; }
-// cross through (i, j) = rowSum[i] + colSum[j] - g[i][j]   (don't count the centre twice)
+for (int i = 0; i < R; i++)
+    for (int j = 0; j < C; j++) {
+        rowSum[i] += g[i][j];
+        colSum[j] += g[i][j];
+    }
+// cross through (i, j) = rowSum[i] + colSum[j] - g[i][j]
+// (subtract g[i][j] once so the centre isn't counted twice)
 </script>
 
 <h2>Other ways to solve (alternatives)</h2>

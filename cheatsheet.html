@@ -11,7 +11,7 @@
 <nav class="toc" id="toc"></nav>
 <main>
 <div class="kicker">One page to keep open</div>
-<h1>⚡ Cheat sheet</h1>
+<h1>Cheat sheet</h1>
 <p class="lead">Problem says X → use Y → change Z. Short versions of every page.</p>
 
 <h2>Signal → topic → template</h2>
@@ -38,11 +38,13 @@
 
 <h2>DP in 5 lines</h2>
 <script type="text/plain" data-code="pseudo">
-// state:  dp[...] = <one sentence in English>
-// last choice: what was the LAST thing done?  → dp[...] = min / max / sum of smaller states
-// base:   the smallest states (dp[0] = 0 or 1, empty string = 0)
-// order:  fill so needed cells are ready (small → big; knapsack 0/1 goes BACKWARDS)
-// answer: dp[N]? dp[n][m]? max over all?
+// state:   dp[...] = <one sentence in English>
+// last:    what was the LAST thing done?
+//          dp[...] = min / max / sum of smaller states
+// base:    the smallest states (dp[0] = 0 or 1, empty string = 0)
+// order:   fill so needed cells are ready (small → big)
+//          0/1 knapsack goes BACKWARDS
+// answer:  dp[N]? dp[n][m]? max over all?
 </script>
 <table>
   <tr><th>Family</th><th>Transition</th></tr>
@@ -73,7 +75,7 @@
   <li>Join/merge with cost = sum → always the <b>two smallest</b> (min-heap).</li>
   <li>Repeatedly take the biggest and put something back → <b>max-heap</b>.</li>
   <li>Normal money (1, 2, 5, 10, …) → biggest note first with <code>/</code> and <code>%</code>.</li>
-  <li>⚠️ Odd coins or "each item once" → greedy can fail → <b>DP</b>.</li>
+  <li>Careful: odd coins or "each item once" → greedy can fail → <b>DP</b>.</li>
 </ul>
 
 <h2>One-liners</h2>
@@ -83,7 +85,9 @@ sort(a.begin(), a.end());                                      // small → big
 sort(a.begin(), a.end(), greater<long long>());                // big → small
 int i = lower_bound(a.begin(), a.end(), x) - a.begin();        // first ≥ x
 int j = upper_bound(a.begin(), a.end(), x) - a.begin();        // first > x
-int inRange = upper_bound(a.begin(), a.end(), R) - lower_bound(a.begin(), a.end(), L);
+int lo = lower_bound(a.begin(), a.end(), L) - a.begin();
+int hi = upper_bound(a.begin(), a.end(), R) - a.begin();
+int inRange = hi - lo;                                         // values in [L, R]
 priority_queue<long long> mx;                                  // biggest on top
 priority_queue<long long, vector<long long>, greater<long long>> mn;   // smallest on top
 auto it = ms.lower_bound(x); if (it != ms.end()) ms.erase(it); // use one item, it's gone

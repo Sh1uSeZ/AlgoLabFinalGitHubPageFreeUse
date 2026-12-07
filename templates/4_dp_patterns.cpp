@@ -7,10 +7,13 @@
 using namespace std;
 
 const long long INF = 1e18;
+using Grid = vector<vector<long long>>;
 
-// (A) "make amount x", items reusable  (unbounded knapsack / coin change / packages)
+// (A) "make amount x", items reusable
+//     (unbounded knapsack / coin change / packages)
 //     dp[x] = min cost to make exactly x
-long long minCostMake(int N, const vector<int> &sz, const vector<long long> &cost) {
+long long minCostMake(int N, const vector<int> &sz,
+                      const vector<long long> &cost) {
     vector<long long> dp(N + 1, INF);
     dp[0] = 0;
     for (int x = 1; x <= N; x++)
@@ -41,7 +44,8 @@ bool canMake(int target, const vector<int> &w) {
     return can[target];
 }
 
-// (C) LIS: dp[i] = length of longest increasing subsequence ENDING at i   (O(N^2) version)
+// (C) LIS, O(N^2) version
+//     dp[i] = length of the longest increasing subsequence ENDING at i
 int lis(const vector<long long> &a) {
     int n = a.size(), best = 0;
     vector<int> dp(n, 1);
@@ -53,7 +57,8 @@ int lis(const vector<long long> &a) {
     return best;
 }
 
-// (D) two strings (LCS): dp[i][j] = answer for first i chars of A and first j chars of B
+// (D) two strings (LCS)
+//     dp[i][j] = answer for the first i chars of A and first j chars of B
 int lcs(const string &A, const string &B) {
     int n = A.size(), m = B.size();
     vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));
@@ -65,16 +70,17 @@ int lcs(const string &A, const string &B) {
     return dp[n][m];
 }
 
-// (E) 2D prefix sums: S[i][j] = sum of rectangle (1,1)..(i,j)   (grid is 1-indexed)
+// (E) 2D prefix sums (grid is 1-indexed)
+//     S[i][j] = sum of the rectangle (1,1)..(i,j)
 //     sum of rows r1..r2, cols c1..c2 in O(1)
-vector<vector<long long>> buildPrefix(const vector<vector<long long>> &g, int R, int C) {
-    vector<vector<long long>> S(R + 1, vector<long long>(C + 1, 0));
+Grid buildPrefix(const Grid &g, int R, int C) {
+    Grid S(R + 1, vector<long long>(C + 1, 0));
     for (int i = 1; i <= R; i++)
         for (int j = 1; j <= C; j++)
             S[i][j] = g[i][j] + S[i - 1][j] + S[i][j - 1] - S[i - 1][j - 1];
     return S;
 }
-long long rectSum(const vector<vector<long long>> &S, int r1, int c1, int r2, int c2) {
+long long rectSum(const Grid &S, int r1, int c1, int r2, int c2) {
     return S[r2][c2] - S[r1 - 1][c2] - S[r2][c1 - 1] + S[r1 - 1][c1 - 1];
 }
 

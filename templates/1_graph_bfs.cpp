@@ -1,6 +1,7 @@
 // TEMPLATE: read a graph + BFS
 // Use when: "minimum number of edges/steps", "can I reach", "connected?"
-// Every edge costs the same (1).  If edges have different costs -> use 2_dijkstra.cpp
+// Every edge costs the same (1).
+// Different costs? -> use 2_dijkstra.cpp
 #include <iostream>
 #include <vector>
 #include <queue>
@@ -34,7 +35,8 @@ int main() {
         int u = q.front();
         q.pop();
         for (int v : adj[u]) {
-            // add extra conditions here, e.g.  if (height[v] > height[u] + L) continue;
+            // add extra conditions here, e.g.
+            //   if (height[v] > height[u] + L) continue;
             if (dist[v] == -1) {
                 dist[v] = dist[u] + 1;
                 q.push(v);

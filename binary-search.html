@@ -11,7 +11,7 @@
 <nav class="toc" id="toc"></nav>
 <main>
 <div class="kicker">Topic</div>
-<h1>🔍 Binary search</h1>
+<h1>Binary search</h1>
 <p class="lead">In sorted data, look at the middle and throw away the half that can't contain the answer.
   1,000,000 items → only about 20 looks.</p>
 <div class="facts"><div><span class="k">Use when</span><span class="v">sorted data · "first ≥ X" · "how many in [L, R]" · "smallest answer that works"</span></div><div><span class="k">Speed</span><span class="v">O(log N) per search (sort once: O(N log N))</span></div><div><span class="k">Key idea</span><span class="v">keep the half that can still hold the answer</span></div><div><span class="k">C++</span><span class="v"><code>lower_bound</code> (≥) · <code>upper_bound</code> (&gt;)</span></div></div>
@@ -60,7 +60,7 @@ while (q--) {
     else cout << a[firstAtLeast] << "\n";
 }
 </script>
-<div class="box idea"><span class="label">💡 With a set or map</span>
+<div class="box idea"><span class="label">With a set or map</span>
 <code>set&lt;int&gt; s;</code> has its own <code>s.lower_bound(x)</code>, which is fast (O(log N)). Use it when items are added and
 removed while you search (for example, "sell the cheapest phone ≥ budget and remove it"). Don't use
 <code>lower_bound(s.begin(), s.end(), x)</code> on a set: that one is slow.</div>
@@ -76,7 +76,7 @@ while (lo < hi) {
 }
 // lo == hi == the smallest value where ok() is true
 </script>
-<div class="box warn"><span class="label">⚠️ For "the LAST true" (biggest that works)</span>
+<div class="box warn"><span class="label">For "the LAST true" (biggest that works)</span>
 Flip it: <code>mid = lo + (hi - lo + 1) / 2; if (ok(mid)) lo = mid; else hi = mid - 1;</code>.
 The <code>+1</code> stops an infinite loop when lo and hi are next to each other.</div>
 

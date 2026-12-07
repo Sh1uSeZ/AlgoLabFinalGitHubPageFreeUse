@@ -11,7 +11,7 @@
 <nav class="toc" id="toc"></nav>
 <main>
 <div class="kicker">Topic</div>
-<h1>🧮 Dynamic programming (DP)</h1>
+<h1>Dynamic programming (DP)</h1>
 <p class="lead">Solve small versions of the problem first, <b>write the answers in a table</b>, and build bigger answers
   from smaller ones. DP is just "recursion with a memory".</p>
 <div class="facts"><div><span class="k">Use when</span><span class="v">"how many ways", "min/max if you choose well", "longest…"</span></div><div><span class="k">Speed</span><span class="v">number of cells × work per cell (often N², N·W)</span></div><div><span class="k">Key idea</span><span class="v">dp[state] = one English sentence; build it from the LAST choice</span></div><div><span class="k">Template</span><span class="v"><a href="templates.html#t-dp">4_dp_patterns.cpp</a></span></div></div>
@@ -48,7 +48,7 @@
   <li><b>Order:</b> fill cells so the ones you need are already done (usually small → big).</li>
   <li><b>Answer:</b> which cell holds the final answer? (dp[N]? dp[N][M]? the max over all cells?)</li>
 </ol>
-<div class="box idea"><span class="label">💡 Write the 5 lines as comments first</span>
+<div class="box idea"><span class="label">Write the 5 lines as comments first</span>
 Before any code, write:<br>
 <code>// dp[x] = …</code><br><code>// last choice: …  → dp[x] = min/max/sum of …</code><br><code>// base: …</code><br><code>// order: x from … to …</code><br><code>// answer: …</code><br>
 Then the loops almost write themselves.</div>
@@ -87,7 +87,7 @@ for (int i = 0; i < n; i++)
         dp[c] = max(dp[c], dp[c - w[i]] + v[i]);
 cout << dp[W] << "\n";
 </script>
-<div class="box warn"><span class="label">⚠️ The one-line difference</span>
+<div class="box warn"><span class="label">The one-line difference</span>
 Loop <code>c</code> <b>backwards</b> (W → w) = each item once (0/1). Loop <b>forwards</b> (w → W) = unlimited copies (unbounded).
 Same code, different direction.</div>
 
@@ -172,9 +172,14 @@ for (int r = 0; r < R; r++)
 <script type="text/plain" data-code="cpp">
 // dp[mask][v] = min cost to start at 0, visit exactly 'mask', and stand at v
 for (int mask = 1; mask < (1 << n); mask++)
-    for (int v = 0; v < n; v++) if (mask >> v & 1)
-        for (int u = 0; u < n; u++) if (!(mask >> u & 1))
-            dp[mask | 1 << u][u] = min(dp[mask | 1 << u][u], dp[mask][v] + cost[v][u]);
+    for (int v = 0; v < n; v++) {
+        if (!(mask >> v & 1)) continue;        // v must be in the mask
+        for (int u = 0; u < n; u++) {
+            if (mask >> u & 1) continue;       // u must be a new city
+            int next = mask | (1 << u);
+            dp[next][u] = min(dp[next][u], dp[mask][v] + cost[v][u]);
+        }
+    }
 </script>
 
 <h2>Alternative: top-down (memo) vs bottom-up (table)</h2>
