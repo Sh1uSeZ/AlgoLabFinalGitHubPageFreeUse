@@ -26,7 +26,7 @@
 </ol>
 <p>Compile: <code>g++ -O2 -std=c++17 -o prog prog.cpp</code>, then run with <code>prog &lt; sample.txt</code>.</p>
 
-<h2>1. Graph + BFS</h2>
+<h2 id="t-bfs">1. Graph + BFS</h2>
 <p><b>Use when:</b> Fewest steps / edges, "can I reach?". Every edge costs the same. <a class="pill" href="templates/1_graph_bfs.cpp" download>⬇ 1_graph_bfs.cpp</a></p>
 <div class="box tip"><span class="label">✏️ What you usually change</span><ul><li>Fix the READ part: input order, one-way vs two-way (delete the second push_back).</li><li>Add move rules at <code>// add extra conditions here</code> with <code>continue</code>.</li><li>Grid instead of edges? Use the grid BFS on the <a href="shortest-path.html">Shortest path</a> page.</li><li>Several start points? Push all of them with dist 0 before the loop.</li></ul></div>
 <script type="text/plain" data-code="cpp">
@@ -80,7 +80,7 @@ int main() {
 
 </script>
 
-<h2>2. Dijkstra</h2>
+<h2 id="t-dijkstra">2. Dijkstra</h2>
 <p><b>Use when:</b> Minimum total cost / time / distance; edges have different non-negative weights. <a class="pill" href="templates/2_dijkstra.cpp" download>⬇ 2_dijkstra.cpp</a></p>
 <div class="box tip"><span class="label">✏️ What you usually change</span><ul><li>Fix the READ part (order of a, b, w; one-way?).</li><li>Filter edges at <code>// add extra conditions here</code>.</li><li>Unreachable output: the template prints −1. Change it if the problem says something else.</li><li>Need distances from many sources? Push them all with dist 0 first.</li></ul></div>
 <script type="text/plain" data-code="cpp">
@@ -143,7 +143,7 @@ int main() {
 
 </script>
 
-<h2>3. DSU + Kruskal (MST)</h2>
+<h2 id="t-dsu">3. DSU + Kruskal (MST)</h2>
 <p><b>Use when:</b> Connect everything cheapest, K groups, "are A and B connected?". <a class="pill" href="templates/3_dsu_kruskal.cpp" download>⬇ 3_dsu_kruskal.cpp</a></p>
 <div class="box tip"><span class="label">✏️ What you usually change</span><ul><li>Read extra numbers like K (<code>cin &gt;&gt; n &gt;&gt; m &gt;&gt; k;</code>).</li><li>K groups → uncomment <code>if (groups == K) break;</code> (use the same variable name!).</li><li>Filtered edges → <code>if (e.len &gt; S) continue;</code> before <code>join</code>.</li><li>All the change spots [A]–[G] are listed on the <a href="mst.html">MST page</a>.</li></ul></div>
 <script type="text/plain" data-code="cpp">
@@ -206,7 +206,7 @@ int main() {
 
 </script>
 
-<h2>4. DP patterns</h2>
+<h2 id="t-dp">4. DP patterns</h2>
 <p><b>Use when:</b> Coins/packages (min cost, count ways), 0/1 knapsack, LIS, LCS, 2D prefix sums. <a class="pill" href="templates/4_dp_patterns.cpp" download>⬇ 4_dp_patterns.cpp</a></p>
 <div class="box tip"><span class="label">✏️ What you usually change</span><ul><li>Copy only the function you need into your file.</li><li>Write the one-sentence meaning of <code>dp[...]</code> above it first.</li><li>Same string twice (repeated subsequence)? LCS with <code>&amp;&amp; i != j</code> in the match rule.</li><li>The <code>main()</code> is a self-test. Expected output: 8 4 1 4 4.</li></ul></div>
 <script type="text/plain" data-code="cpp">
@@ -302,7 +302,7 @@ int main() {
 
 </script>
 
-<h2>5. Sort / search / count toolbox</h2>
+<h2 id="t-toolbox">5. Sort / search / count toolbox</h2>
 <p><b>Use when:</b> Sorting, counting, lower/upper_bound, two pointers, priority queue, set. <a class="pill" href="templates/5_sort_search_count.cpp" download>⬇ 5_sort_search_count.cpp</a></p>
 <div class="box tip"><span class="label">✏️ What you usually change</span><ul><li>Delete the parts you don't need. This file is a menu, not one program.</li><li>Values small? A count array is faster than a map.</li><li>Item used up? <code>multiset</code> + <code>lower_bound</code> + <code>erase(it)</code>.</li><li>See the <a href="toolbox.html">Toolbox page</a> for each tool explained.</li></ul></div>
 <script type="text/plain" data-code="cpp">

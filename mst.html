@@ -14,6 +14,8 @@
 <h1>🔗 MST &amp; DSU</h1>
 <p class="lead">Connect every dot using the cheapest set of lines, with no wasted loops. The helper that makes it fast
   (DSU, "who is in my group?") is useful on its own too.</p>
+<div class="facts"><div><span class="k">Use when</span><span class="v">connect everything cheapest · K groups · "are A and B connected?"</span></div><div><span class="k">Speed</span><span class="v">O(M log M) for the sort; DSU is almost O(1)</span></div><div><span class="k">Key idea</span><span class="v">cheapest edge first; skip it if both ends have the same leader</span></div><div><span class="k">Template</span><span class="v"><a href="templates.html#t-dsu">3_dsu_kruskal.cpp</a></span></div></div>
+
 
 <h2>What it is</h2>
 <ul>

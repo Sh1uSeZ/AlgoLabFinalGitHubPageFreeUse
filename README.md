@@ -19,6 +19,11 @@ A free, beginner-friendly guide to the algorithms that show up in programming-la
 Every topic page has step-by-step interactive visuals (plain JavaScript, no libraries, nothing sent anywhere),
 pseudocode, a C++ template, a "twists" table, **alternative ways to solve**, common mistakes and practice questions.
 
+## Finding things fast
+- Press **/** on any page (or the 🔍 button) to search every section.
+- Each topic has its own colour, a quick-facts card at the top, "Jump to" chips and a sidebar that follows your scroll.
+- The same kind of section always has the same icon: 🎯 when to use · 👀 see it · 💻 code · ✏️ twists · 🔁 alternatives · ⚠️ mistakes · 🏋️ practice.
+
 ## Run it locally
 Open `index.html` in a browser, or:
 
@@ -36,5 +41,6 @@ mst.html, binary-search.html, toolbox.html, templates.html, cheatsheet.html
 assets/style.css   (look)
 assets/site.js     (menu, banner, code blocks)
 assets/viz.js      (all the step-by-step visuals)
+assets/search-index.js  (generated: python tools/build_search_index.py)
 templates/*.cpp    (downloadable C++ templates)
 ```
