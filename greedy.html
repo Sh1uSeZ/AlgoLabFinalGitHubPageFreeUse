@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Greedy · AlgoLab Library</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="page">
+<nav class="toc" id="toc"></nav>
+<main>
+<div class="kicker">Topic</div>
+<h1>🪙 Greedy</h1>
+<p class="lead">At every step, take the choice that looks best <b>right now</b> and never undo it. Very short code,
+  but only correct when the problem has the right shape.</p>
+
+<h2>What it is</h2>
+<p>A greedy algorithm is usually two lines of thinking:</p>
+<ol class="steps">
+  <li><b>Sort</b> the items by some rule (or put them in a priority queue).</li>
+  <li><b>Go through them once</b>: take the item if it's allowed, otherwise skip it.</li>
+</ol>
+<p>The hard part is not the code. It's choosing the <b>rule</b> and being sure it's right.</p>
+
+<h2>When to use it</h2>
+<ul>
+  <li>Words like <b>"as many as possible"</b>, <b>"schedule"</b>, <b>"always pick the largest/earliest/cheapest"</b>.</li>
+  <li>A choice now <b>doesn't make a later choice worse</b> (no "if I take this, then later that becomes more expensive").</li>
+  <li>N is big (10⁵+), so a DP table would be too big. Greedy is usually O(N log N) because of the sort.</li>
+</ul>
+<div class="box warn"><span class="label">⚠️ Greedy can lie</span>
+A greedy rule that "feels right" is often wrong. Always try to <b>break it</b> with a tiny example before
+trusting it. If you can break it, switch to <a href="dp.html">DP</a>.</div>
+
+<h2>How to check a greedy rule (the 2-minute test)</h2>
+<ol class="steps">
+  <li>Write 2–3 different rules (for example: sort by start? by end? by length?).</li>
+  <li>For each rule, invent a tiny input (3–4 items) where it might fail. Solve it by hand both ways.</li>
+  <li>Keep the rule you couldn't break.</li>
+  <li>Ask the "swap" question: <i>if the best answer didn't use my greedy choice, could I swap my choice in without
+    making it worse?</i> If yes, greedy is safe. This is called the <b>exchange argument</b>.</li>
+</ol>
+
+<h2>Example 1: most non-overlapping intervals</h2>
+<p><b>Problem:</b> N activities, each with a start and end. One room. Hold as many as possible (they can't overlap).</p>
+<p><b>Rule:</b> sort by <b>end time</b>, take each one that starts after the last taken one ends.
+  <b>Why:</b> the activity that ends first leaves the most free time for everything else. Swap test: if the best plan
+  starts with a different activity X, swap X for the earliest-ending one. It ends no later, so nothing else breaks.</p>
+<p>Use the dropdown to try the <b>wrong</b> rules and watch them take fewer intervals.</p>
+<div data-viz="intervals"></div>
+<script type="text/plain" data-code="pseudo">
+sort intervals by END (small → big)
+lastEnd = -infinity, count = 0
+for each interval (s, e) in that order:
+    if s >= lastEnd:          ← doesn't overlap the last one we took
+        take it: count += 1, lastEnd = e
+print count
+</script>
+<script type="text/plain" data-code="cpp">
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+    vector<pair<int, int>> iv(n);                 // (end, start): sort uses .first
+    for (int i = 0; i < n; i++) cin >> iv[i].second >> iv[i].first;
+    sort(iv.begin(), iv.end());                   // ✏️ sort rule: by end time
+
+    int count = 0;
+    long long lastEnd = -1e18;
+    for (auto &p : iv) {
+        int s = p.second, e = p.first;
+        if (s >= lastEnd) {                       // ✏️ ">=" if touching is OK, ">" if not
+            count++;
+            lastEnd = e;
+        }
+    }
+    cout << count << "\n";
+}
+</script>
+<div class="box tip"><span class="label">✏️ Twists</span>
+"Touching counts as overlap" → use <code>s &gt; lastEnd</code>. "Print which ones" → push the index into a vector when you take it.
+"Minimum number of rooms for ALL activities" is a different problem: sort by start and use a min-heap of end times.</div>
+
+<h2>Example 2: when greedy FAILS (coins)</h2>
+<p><b>Problem:</b> coins {1, 3, 4}. Make 6 with the fewest coins.</p>
+<table>
+  <tr><th>Method</th><th>Picks</th><th>Coins</th></tr>
+  <tr><td>Greedy "biggest coin first"</td><td>4 + 1 + 1</td><td>3 ❌</td></tr>
+  <tr><td>Best answer</td><td>3 + 3</td><td>2 ✔</td></tr>
+</table>
+<p>Taking the 4 felt good but made the rest worse. A choice now affected later choices, so this problem needs <a href="dp.html">DP</a>.
+  (With real-world coins like 1, 2, 5, 10, greedy happens to work. With strange coin sets it doesn't.)</p>
+
+<h2>Example 3: priority queue greedy (join ropes)</h2>
+<p><b>Problem:</b> join N ropes into one. Joining lengths a and b costs a + b. Minimise the total cost.</p>
+<p><b>Rule:</b> always join the <b>two smallest</b>. Small ropes get paid for again in every later join, so they should
+  be joined early. The ropes change as you go, so use a <b>min-heap</b> instead of sorting once.</p>
+<div data-viz="ropes"></div>
+<script type="text/plain" data-code="cpp">
+#include <iostream>
+#include <queue>
+#include <vector>
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+    priority_queue<long long, vector<long long>, greater<long long>> pq;   // min-heap
+    for (int i = 0; i < n; i++) {
+        long long x;
+        cin >> x;
+        pq.push(x);
+    }
+    long long total = 0;
+    while (pq.size() > 1) {
+        long long a = pq.top(); pq.pop();          // smallest
+        long long b = pq.top(); pq.pop();          // second smallest
+        total += a + b;                            // ✏️ what one step costs
+        pq.push(a + b);                            // ✏️ what goes back in
+    }
+    cout << total << "\n";
+}
+</script>
+<div class="box idea"><span class="label">💡 Max-heap vs min-heap</span>
+<code>priority_queue&lt;long long&gt;</code> gives the <b>biggest</b> first. Add <code>vector&lt;…&gt;, greater&lt;…&gt;</code> to get
+the <b>smallest</b> first. Example: "each step take the biggest pile and pour half of it" needs a max-heap.</div>
+
+<h2>Common greedy rules (pattern bank)</h2>
+<table>
+  <tr><th>Problem shape</th><th>Greedy rule</th><th>Tool</th></tr>
+  <tr><td>Most non-overlapping intervals</td><td>earliest <b>end</b> first</td><td>sort</td></tr>
+  <tr><td>Fewest points to hit every interval</td><td>sort by end, put a point at the end when needed</td><td>sort</td></tr>
+  <tr><td>Jobs with deadlines, minimise lateness</td><td>earliest <b>deadline</b> first</td><td>sort</td></tr>
+  <tr><td>Pay with fewest notes (normal money)</td><td>biggest note first, use <code>/</code> and <code>%</code></td><td>loop</td></tr>
+  <tr><td>Fractional knapsack (can take part of an item)</td><td>highest value/weight first</td><td>sort</td></tr>
+  <tr><td>Join/merge with cost = sum</td><td>two smallest first</td><td>min-heap</td></tr>
+  <tr><td>"Each step take the biggest, then put something back"</td><td>biggest first</td><td>max-heap</td></tr>
+  <tr><td>Match people to items (each person wants ≥ size)</td><td>sort both, two pointers</td><td>sort</td></tr>
+  <tr><td>Rooms/machines needed for all intervals</td><td>sort by start, heap of end times</td><td>min-heap</td></tr>
+</table>
+
+<h2>Other ways to solve (alternatives)</h2>
+<table>
+  <tr><th>Alternative</th><th>When it's better</th><th>Cost</th></tr>
+  <tr><td><b>DP</b></td><td>When you can break the greedy rule (0/1 knapsack, odd coin sets, weighted intervals)</td><td>Slower (often O(N·W) or O(N²)) but always correct</td></tr>
+  <tr><td><b>Brute force</b> (try everything)</td><td>N ≤ 20. Also great for <b>checking</b> your greedy on random small tests</td><td>O(2ᴺ)</td></tr>
+  <tr><td><b>Sort once vs priority queue</b></td><td>Sort once if items never change; PQ if new items appear while you work</td><td>both O(N log N)</td></tr>
+  <tr><td><b>Binary search on the answer + greedy check</b></td><td>"Minimise the maximum…" problems: guess the answer, check it greedily</td><td>O(N log V)</td></tr>
+</table>
+
+<h2>Common mistakes</h2>
+<ul>
+  <li>Sorting by the wrong key (start instead of end). Always try to break your rule.</li>
+  <li>Using greedy for 0/1 knapsack ("take the best value/weight first" fails when you can't split items).</li>
+  <li><code>&gt;</code> vs <code>&gt;=</code> when intervals touch. Read whether [1,3] and [3,5] overlap.</li>
+  <li>Forgetting <code>long long</code> when summing costs.</li>
+  <li>Max-heap when you needed a min-heap (or the other way round).</li>
+</ul>
+
+<h2>Practice (own examples)</h2>
+<details><summary>P1. Minimum platforms: trains arrive and leave; how many platforms are needed at the same time?</summary><div>
+<p><b>Hint 1:</b> sort the arrivals and the departures separately.</p>
+<p><b>Hint 2:</b> walk through time with two pointers. Arrival → +1 platform, departure → −1. Track the maximum.</p>
+<p><b>Alternative:</b> sort trains by arrival and keep a min-heap of departure times; pop every train that already left.</p></div></details>
+<details><summary>P2. N children with greed g[i], M cookies with size s[j]. A child is happy if they get a cookie ≥ g[i]. Max happy children?</summary><div>
+<p><b>Hint 1:</b> sort both arrays.</p>
+<p><b>Hint 2:</b> give the smallest cookie that works to the least greedy child. Use two pointers i (child) and j (cookie).</p></div></details>
+<details><summary>P3. Pay amount X with notes {1000, 500, 100, 50, 20, 10, 5, 1}. Fewest notes?</summary><div>
+<p><b>Hint:</b> for each note from biggest to smallest: <code>count += X / note; X %= note;</code>. This works because each note divides nicely into the bigger ones.
+  Try coins {1, 3, 4} with X = 6 to see it break when that's not true.</p></div></details>
+
+</main>
+</div>
+<script src="assets/site.js"></script>
+<script src="assets/viz.js"></script>
+</body>
+</html>

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shortest path: BFS & Dijkstra · AlgoLab Library</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="page">
+<nav class="toc" id="toc"></nav>
+<main>
+<div class="kicker">Topic</div>
+<h1>🗺️ Shortest path (BFS &amp; Dijkstra)</h1>
+<p class="lead">Dots (cities, rooms, cells) connected by lines (roads, tunnels, moves). Find the cheapest way from A to B.</p>
+
+<h2>Graph basics in 1 minute</h2>
+<ul>
+  <li><b>Node / vertex</b> = a dot. <b>Edge</b> = a line between two dots. <b>Weight</b> (cost) = the number on the line.</li>
+  <li><b>Undirected</b> (two-way road): add the edge both ways. <b>Directed</b> (one-way): add it once.</li>
+  <li>Store it as an <b>adjacency list</b>: <code>adj[u]</code> = the list of (neighbour, weight) pairs.</li>
+</ul>
+<script type="text/plain" data-code="cpp">
+int n, m;
+cin >> n >> m;
+vector<vector<pair<int, long long>>> adj(n + 1);   // nodes 1..n
+for (int i = 0; i < m; i++) {
+    int a, b; long long w;
+    cin >> a >> b >> w;
+    adj[a].push_back({b, w});
+    adj[b].push_back({a, w});        // ✏️ delete this line if roads are one-way
+}
+</script>
+
+<h2>Which one? BFS or Dijkstra?</h2>
+<table>
+  <tr><th>Edges cost…</th><th>Use</th><th>Time</th></tr>
+  <tr><td>all the same (count steps, moves, tunnels)</td><td><b>BFS</b> (queue)</td><td>O(N + M)</td></tr>
+  <tr><td>different, all ≥ 0</td><td><b>Dijkstra</b> (priority queue)</td><td>O(M log N)</td></tr>
+  <tr><td>only 0 or 1</td><td>0-1 BFS (deque)</td><td>O(N + M)</td></tr>
+  <tr><td>can be negative</td><td>Bellman–Ford</td><td>O(N·M)</td></tr>
+  <tr><td>need every pair, N ≤ 400</td><td>Floyd–Warshall</td><td>O(N³)</td></tr>
+</table>
+<p>Switch the dropdown below between Dijkstra and BFS on the same map. BFS ignores the numbers and counts edges.</p>
+<div data-viz="sp"></div>
+
+<h2>BFS: fewest steps</h2>
+<p><b>Idea:</b> spread out like a wave. First everything 1 step away, then 2 steps, and so on. A <b>queue</b>
+  (first in, first out) keeps the wave in order, so the first time you reach a node is the shortest.</p>
+<script type="text/plain" data-code="pseudo">
+dist[every node] = -1        ← -1 means "not reached yet"
+dist[start] = 0, push start into the queue
+while the queue isn't empty:
+    u = take from the front
+    for each neighbour v of u:
+        if dist[v] == -1 (and the move is allowed):
+            dist[v] = dist[u] + 1
+            push v
+print dist[target]           ← still -1 → impossible
+</script>
+<script type="text/plain" data-code="cpp">
+vector<int> dist(n + 1, -1);
+queue<int> q;
+dist[s] = 0;
+q.push(s);
+while (!q.empty()) {
+    int u = q.front(); q.pop();
+    for (auto [v, w] : adj[u]) {
+        if (dist[v] != -1) continue;          // already reached (faster before)
+        // ✏️ add extra conditions here, e.g.  if (w < carHeight) continue;
+        dist[v] = dist[u] + 1;
+        q.push(v);
+    }
+}
+cout << dist[t] << "\n";                      // -1 if unreachable
+</script>
+
+<h3>BFS on a grid (maze)</h3>
+<p>No edge list: the neighbours of (r, c) are the 4 cells around it. Use direction arrays.</p>
+<script type="text/plain" data-code="cpp">
+int dr[4] = {-1, 1, 0, 0}, dc[4] = {0, 0, -1, 1};
+vector<vector<int>> dist(R, vector<int>(C, -1));
+queue<pair<int, int>> q;
+dist[sr][sc] = 0; q.push({sr, sc});
+while (!q.empty()) {
+    auto [r, c] = q.front(); q.pop();
+    for (int k = 0; k < 4; k++) {
+        int nr = r + dr[k], nc = c + dc[k];
+        if (nr < 0 || nr >= R || nc < 0 || nc >= C) continue;   // off the map
+        if (g[nr][nc] == '#' || dist[nr][nc] != -1) continue;   // wall or seen
+        // ✏️ e.g. climbing rule:  if (H[nr][nc] > H[r][c] + L) continue;
+        dist[nr][nc] = dist[r][c] + 1;
+        q.push({nr, nc});
+    }
+}
+</script>
+
+<h2>Dijkstra: smallest total weight</h2>
+<p><b>Idea:</b> always continue from the closest node you haven't finished. With non-negative weights, the closest
+  unfinished node can't get any cheaper later, so it's <b>final</b>. A <b>min-heap</b> finds it fast.</p>
+<script type="text/plain" data-code="pseudo">
+dist[every node] = INF, dist[start] = 0
+push (0, start) into a min-heap
+while the heap isn't empty:
+    (d, u) = pop the smallest
+    if d > dist[u]: skip          ← old, outdated entry
+    for each edge u → v with weight w:
+        if dist[u] + w < dist[v]:
+            dist[v] = dist[u] + w
+            push (dist[v], v)
+print dist[target]               ← still INF → impossible
+</script>
+<script type="text/plain" data-code="cpp">
+const long long INF = 1e18;
+vector<long long> dist(n + 1, INF);
+priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<>> pq;   // min-heap
+dist[s] = 0;
+pq.push({0, s});
+while (!pq.empty()) {
+    auto [d, u] = pq.top(); pq.pop();
+    if (d > dist[u]) continue;                 // outdated entry
+    for (auto [v, w] : adj[u]) {
+        // ✏️ add extra conditions here (skip edges that aren't allowed)
+        if (dist[u] + w < dist[v]) {
+            dist[v] = dist[u] + w;
+            pq.push({dist[v], v});
+        }
+    }
+}
+cout << (dist[t] == INF ? -1 : dist[t]) << "\n";
+</script>
+<div class="box idea"><span class="label">💡 Set version (another common style)</span>
+Some people use <code>set&lt;pair&lt;long long,int&gt;&gt;</code> instead of a heap: erase the old pair, insert the new one, take <code>*s.begin()</code>.
+Same speed, same answers. Use whichever you remember.</div>
+
+<h2>Twists and where to change the code</h2>
+<table>
+  <tr><th>The statement says…</th><th>Change</th></tr>
+  <tr><td>"a car of height h can't use tunnels lower than h"</td><td>at ✏️: <code>if (w &lt; h) continue;</code> (filter edges)</td></tr>
+  <tr><td>"you can only climb up at most L"</td><td>at ✏️: <code>if (H[v] &gt; H[u] + L) continue;</code></td></tr>
+  <tr><td>"print −1 if you can't reach"</td><td>check <code>dist[t] == -1</code> (BFS) or <code>== INF</code> (Dijkstra)</td></tr>
+  <tr><td>several starting points (e.g. fires, exits)</td><td><b>multi-source</b>: push ALL starts with dist 0 before the loop</td></tr>
+  <tr><td>"print the path"</td><td>store <code>par[v] = u</code> when you update; walk back from t</td></tr>
+  <tr><td>each node has a cost to enter</td><td>use <code>w + cost[v]</code> as the edge weight</td></tr>
+  <tr><td>"you may use K free tickets / coupons"</td><td>state = (node, tickets used): <code>dist[v][k]</code>; an edge goes to k or k+1</td></tr>
+  <tr><td>"shortest time, but you must wait for the door/bus"</td><td>new time = <code>max(arrive, open)</code> + travel; Dijkstra still works if waiting never helps</td></tr>
+  <tr><td>"distance from every node to the target" on a one-way map</td><td>reverse every edge and run once from the target</td></tr>
+  <tr><td>"minimise the biggest edge on the path"</td><td>Dijkstra with <code>max(dist[u], w)</code> instead of <code>+</code>, or the MST/DSU trick</td></tr>
+</table>
+
+<h2>Other ways to solve (alternatives)</h2>
+<table>
+  <tr><th>Alternative</th><th>When</th><th>Code idea</th></tr>
+  <tr><td><b>0-1 BFS</b></td><td>weights are only 0 or 1</td><td>deque: weight 0 → push_front, weight 1 → push_back</td></tr>
+  <tr><td><b>Bellman–Ford</b></td><td>negative weights, or "detect a negative cycle"</td><td>repeat N−1 times: relax every edge</td></tr>
+  <tr><td><b>Floyd–Warshall</b></td><td>all pairs, N ≤ 400</td><td><code>for k, for i, for j: d[i][j] = min(d[i][j], d[i][k] + d[k][j])</code></td></tr>
+  <tr><td><b>DP on a DAG</b></td><td>edges only go "forward" (no cycles), like levels or time</td><td>process nodes in order; <code>dist[v] = min(dist[u] + w)</code></td></tr>
+  <tr><td><b>BFS instead of Dijkstra</b></td><td>all weights equal</td><td>faster and simpler; same answer × weight</td></tr>
+  <tr><td><b>DFS</b></td><td>only "can I reach it?" (not shortest)</td><td>recursion or stack</td></tr>
+</table>
+<script type="text/plain" data-code="cpp" data-title="Floyd–Warshall (all pairs)">
+// d[i][j] = INF, d[i][i] = 0, d[a][b] = min(d[a][b], w) for each edge
+for (int k = 1; k <= n; k++)
+    for (int i = 1; i <= n; i++)
+        for (int j = 1; j <= n; j++)
+            if (d[i][k] + d[k][j] < d[i][j]) d[i][j] = d[i][k] + d[k][j];
+</script>
+
+<h2>Common mistakes</h2>
+<ul>
+  <li>Using BFS when edges have different weights (BFS counts edges, not cost).</li>
+  <li>Forgetting the second <code>push_back</code> for two-way roads.</li>
+  <li>Max-heap by accident: <code>priority_queue&lt;pair&lt;…&gt;&gt;</code> without <code>greater</code> pops the <b>largest</b>.</li>
+  <li><code>int</code> distances overflow; use <code>long long</code> and INF = 1e18.</li>
+  <li>Not skipping outdated heap entries (<code>if (d &gt; dist[u]) continue;</code>) → TLE.</li>
+  <li>Marking a BFS node as visited when you <b>pop</b> it instead of when you <b>push</b> it → duplicates in the queue.</li>
+</ul>
+
+<h2>Practice (own examples)</h2>
+<details><summary>P1. Knight moves: fewest moves from (r1,c1) to (r2,c2) on an 8×8 board.</summary><div>
+<p>Grid BFS with 8 directions: (±1, ±2) and (±2, ±1).</p></div></details>
+<details><summary>P2. Escape the fire: fire spreads 1 cell per minute from many cells; you move 1 cell per minute. Can you reach the edge?</summary><div>
+<p><b>Hint 1:</b> multi-source BFS from all fire cells → fireTime[cell].</p>
+<p><b>Hint 2:</b> BFS for yourself, only stepping into a cell if you arrive strictly before the fire.</p></div></details>
+<details><summary>P3. Cheapest flight with at most K stops.</summary><div>
+<p>State (city, stops used). Dijkstra/BFS over <code>dist[city][k]</code>, or Bellman–Ford K+1 rounds.</p></div></details>
+
+</main>
+</div>
+<script src="assets/site.js"></script>
+<script src="assets/viz.js"></script>
+</body>
+</html>

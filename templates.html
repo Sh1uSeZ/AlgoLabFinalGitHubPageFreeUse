@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C++ templates · AlgoLab Library</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="page">
+<nav class="toc" id="toc"></nav>
+<main>
+<div class="kicker">Copy &amp; change</div>
+<h1>📄 C++ templates</h1>
+<p class="lead">Base code for each topic. Copy one, fix the input part, add the problem's twist where the comments say,
+  and run the sample. Each template compiles as-is (C++17).</p>
+
+<h2>How to use a template (5 minutes, every time)</h2>
+<ol class="steps">
+  <li>Find the topic with the <a href="cheatsheet.html">Cheat sheet</a>.</li>
+  <li>Copy the file (or the <b>copy</b> button) into <code>problem.cpp</code>.</li>
+  <li>Fix the <b>READ</b> part so it matches the input format exactly: order of numbers, 0- or 1-indexed, one-way or two-way.</li>
+  <li>Add the twist where the template says <code>// add extra conditions here</code>.</li>
+  <li>Fix the <b>OUTPUT</b> (−1 when impossible? "yes"/"no"? <code>long long</code>?).</li>
+  <li>Run the sample. If it's wrong, print the array or table and compare it with your hand trace.</li>
+</ol>
+<p>Compile: <code>g++ -O2 -std=c++17 -o prog prog.cpp</code>, then run with <code>prog &lt; sample.txt</code>.</p>
+
+<h2>1. Graph + BFS</h2>
+<p><b>Use when:</b> Fewest steps / edges, "can I reach?". Every edge costs the same. <a class="pill" href="templates/1_graph_bfs.cpp" download>⬇ 1_graph_bfs.cpp</a></p>
+<div class="box tip"><span class="label">✏️ What you usually change</span><ul><li>Fix the READ part: input order, one-way vs two-way (delete the second push_back).</li><li>Add move rules at <code>// add extra conditions here</code> with <code>continue</code>.</li><li>Grid instead of edges? Use the grid BFS on the <a href="shortest-path.html">Shortest path</a> page.</li><li>Several start points? Push all of them with dist 0 before the loop.</li></ul></div>
+<script type="text/plain" data-code="cpp">
+// TEMPLATE: read a graph + BFS
+// Use when: "minimum number of edges/steps", "can I reach", "connected?"
+// Every edge costs the same (1).  If edges have different costs -> use 2_dijkstra.cpp
+#include <iostream>
+#include <vector>
+#include <queue>
+using namespace std;
+
+int n, m;
+vector<vector<int>> adj;          // adj[u] = list of neighbours of u
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    // ---- READ GRAPH (change to match the input format!) ----
+    cin >> n >> m;
+    adj.assign(n + 1, vector<int>());   // nodes 1..n
+    for (int i = 0; i < m; i++) {
+        int a, b;
+        cin >> a >> b;
+        adj[a].push_back(b);
+        adj[b].push_back(a);            // delete this line if edges are one-way
+    }
+    int s, t;
+    cin >> s >> t;
+
+    // ---- BFS from s ----
+    vector<int> dist(n + 1, -1);        // -1 = not visited yet
+    queue<int> q;
+    dist[s] = 0;
+    q.push(s);
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        for (int v : adj[u]) {
+            // add extra conditions here, e.g.  if (height[v] > height[u] + L) continue;
+            if (dist[v] == -1) {
+                dist[v] = dist[u] + 1;
+                q.push(v);
+            }
+        }
+    }
+
+    cout << dist[t] << "\n";            // -1 if unreachable
+    return 0;
+}
+
+</script>
+
+<h2>2. Dijkstra</h2>
+<p><b>Use when:</b> Minimum total cost / time / distance; edges have different non-negative weights. <a class="pill" href="templates/2_dijkstra.cpp" download>⬇ 2_dijkstra.cpp</a></p>
+<div class="box tip"><span class="label">✏️ What you usually change</span><ul><li>Fix the READ part (order of a, b, w; one-way?).</li><li>Filter edges at <code>// add extra conditions here</code>.</li><li>Unreachable output: the template prints −1. Change it if the problem says something else.</li><li>Need distances from many sources? Push them all with dist 0 first.</li></ul></div>
+<script type="text/plain" data-code="cpp">
+// TEMPLATE: Dijkstra (shortest path, edges have different non-negative costs)
+// Use when: "minimum total cost/time/distance from s to t"
+#include <iostream>
+#include <vector>
+#include <queue>
+using namespace std;
+
+const long long INF = 1e18;
+int n, m;
+vector<vector<pair<int, long long>>> adj;   // adj[u] = list of {v, cost}
+
+vector<long long> dijkstra(int s) {
+    vector<long long> dist(n + 1, INF);
+    // min-heap of {distance, node}
+    priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<pair<long long, int>>> pq;
+    dist[s] = 0;
+    pq.push({0, s});
+    while (!pq.empty()) {
+        long long d = pq.top().first;
+        int u = pq.top().second;
+        pq.pop();
+        if (d > dist[u]) continue;          // old entry, skip
+        for (auto &e : adj[u]) {
+            int v = e.first;
+            long long w = e.second;
+            // add extra conditions here, e.g. if (limit[edge] < carHeight) continue;
+            if (dist[u] + w < dist[v]) {
+                dist[v] = dist[u] + w;
+                pq.push({dist[v], v});
+            }
+        }
+    }
+    return dist;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    cin >> n >> m;
+    adj.assign(n + 1, {});
+    for (int i = 0; i < m; i++) {
+        int a, b;
+        long long w;
+        cin >> a >> b >> w;
+        adj[a].push_back({b, w});
+        adj[b].push_back({a, w});           // delete if one-way
+    }
+    int s, t;
+    cin >> s >> t;
+
+    vector<long long> dist = dijkstra(s);
+    if (dist[t] == INF) cout << -1 << "\n";
+    else cout << dist[t] << "\n";
+    return 0;
+}
+
+</script>
+
+<h2>3. DSU + Kruskal (MST)</h2>
+<p><b>Use when:</b> Connect everything cheapest, K groups, "are A and B connected?". <a class="pill" href="templates/3_dsu_kruskal.cpp" download>⬇ 3_dsu_kruskal.cpp</a></p>
+<div class="box tip"><span class="label">✏️ What you usually change</span><ul><li>Read extra numbers like K (<code>cin &gt;&gt; n &gt;&gt; m &gt;&gt; k;</code>).</li><li>K groups → uncomment <code>if (groups == K) break;</code> (use the same variable name!).</li><li>Filtered edges → <code>if (e.len &gt; S) continue;</code> before <code>join</code>.</li><li>All the change spots [A]–[G] are listed on the <a href="mst.html">MST page</a>.</li></ul></div>
+<script type="text/plain" data-code="cpp">
+// TEMPLATE: Union-Find (DSU) + Kruskal MST
+// Use when: "connect everything with minimum total cost" (MST)
+//           "are A and B in the same group/component?" (many queries)
+//           "join groups"
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+vector<int> parent;
+
+int findLeader(int x) {                     // who is the leader of x's group?
+    if (parent[x] == x) return x;
+    return parent[x] = findLeader(parent[x]);   // remember the answer (path compression)
+}
+
+bool join(int a, int b) {                   // returns false if already same group
+    a = findLeader(a);
+    b = findLeader(b);
+    if (a == b) return false;
+    parent[a] = b;
+    return true;
+}
+
+struct Edge {
+    int a, b;
+    long long w;
+};
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int n, m;
+    cin >> n >> m;
+    vector<Edge> edges(m);
+    for (int i = 0; i < m; i++) cin >> edges[i].a >> edges[i].b >> edges[i].w;
+
+    parent.resize(n + 1);
+    for (int i = 0; i <= n; i++) parent[i] = i;     // everyone is their own leader
+
+    // Kruskal: cheapest edge first
+    sort(edges.begin(), edges.end(), [](const Edge &x, const Edge &y) { return x.w < y.w; });
+
+    long long total = 0;
+    int groups = n;
+    for (auto &e : edges) {
+        // if (groups == K) break;              // stop early if you want K groups
+        if (join(e.a, e.b)) {
+            total += e.w;
+            groups--;
+        }
+    }
+    cout << total << "\n";
+    return 0;
+}
+
+</script>
+
+<h2>4. DP patterns</h2>
+<p><b>Use when:</b> Coins/packages (min cost, count ways), 0/1 knapsack, LIS, LCS, 2D prefix sums. <a class="pill" href="templates/4_dp_patterns.cpp" download>⬇ 4_dp_patterns.cpp</a></p>
+<div class="box tip"><span class="label">✏️ What you usually change</span><ul><li>Copy only the function you need into your file.</li><li>Write the one-sentence meaning of <code>dp[...]</code> above it first.</li><li>Same string twice (repeated subsequence)? LCS with <code>&amp;&amp; i != j</code> in the match rule.</li><li>The <code>main()</code> is a self-test. Expected output: 8 4 1 4 4.</li></ul></div>
+<script type="text/plain" data-code="cpp">
+// TEMPLATE: the DP families. Copy the one you need into main().
+// Always write first:  dp[...] = <one sentence meaning>
+#include <iostream>
+#include <vector>
+#include <string>
+#include <algorithm>
+using namespace std;
+
+const long long INF = 1e18;
+
+// (A) "make amount x", items reusable  (unbounded knapsack / coin change / packages)
+//     dp[x] = min cost to make exactly x
+long long minCostMake(int N, const vector<int> &sz, const vector<long long> &cost) {
+    vector<long long> dp(N + 1, INF);
+    dp[0] = 0;
+    for (int x = 1; x <= N; x++)
+        for (int i = 0; i < (int)sz.size(); i++)
+            if (sz[i] <= x && dp[x - sz[i]] != INF)
+                dp[x] = min(dp[x], dp[x - sz[i]] + cost[i]);
+    return dp[N];                           // INF = impossible
+}
+
+//     count ways (order doesn't matter): ways[x] = number of ways to make x
+long long countWays(int N, const vector<int> &coins) {
+    vector<long long> ways(N + 1, 0);
+    ways[0] = 1;
+    for (int c : coins)                     // coins OUTSIDE -> each combination counted once
+        for (int x = c; x <= N; x++)
+            ways[x] += ways[x - c];
+    return ways[N];
+}
+
+// (B) 0/1 knapsack, each item at most once
+//     can[x] = can I pick some items with total exactly x ?
+bool canMake(int target, const vector<int> &w) {
+    vector<bool> can(target + 1, false);
+    can[0] = true;
+    for (int wi : w)
+        for (int x = target; x >= wi; x--)  // go DOWN so each item is used once
+            if (can[x - wi]) can[x] = true;
+    return can[target];
+}
+
+// (C) LIS: dp[i] = length of longest increasing subsequence ENDING at i   (O(N^2) version)
+int lis(const vector<long long> &a) {
+    int n = a.size(), best = 0;
+    vector<int> dp(n, 1);
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < i; j++)
+            if (a[j] < a[i]) dp[i] = max(dp[i], dp[j] + 1);
+        best = max(best, dp[i]);
+    }
+    return best;
+}
+
+// (D) two strings (LCS): dp[i][j] = answer for first i chars of A and first j chars of B
+int lcs(const string &A, const string &B) {
+    int n = A.size(), m = B.size();
+    vector<vector<int>> dp(n + 1, vector<int>(m + 1, 0));
+    for (int i = 1; i <= n; i++)
+        for (int j = 1; j <= m; j++) {
+            if (A[i - 1] == B[j - 1]) dp[i][j] = dp[i - 1][j - 1] + 1;
+            else dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);
+        }
+    return dp[n][m];
+}
+
+// (E) 2D prefix sums: S[i][j] = sum of rectangle (1,1)..(i,j)   (grid is 1-indexed)
+//     sum of rows r1..r2, cols c1..c2 in O(1)
+vector<vector<long long>> buildPrefix(const vector<vector<long long>> &g, int R, int C) {
+    vector<vector<long long>> S(R + 1, vector<long long>(C + 1, 0));
+    for (int i = 1; i <= R; i++)
+        for (int j = 1; j <= C; j++)
+            S[i][j] = g[i][j] + S[i - 1][j] + S[i][j - 1] - S[i - 1][j - 1];
+    return S;
+}
+long long rectSum(const vector<vector<long long>> &S, int r1, int c1, int r2, int c2) {
+    return S[r2][c2] - S[r1 - 1][c2] - S[r2][c1 - 1] + S[r1 - 1][c1 - 1];
+}
+
+int main() {
+    // quick self-test
+    cout << minCostMake(24, {1, 6, 7}, {1, 2, 2}) << "\n";   // 8
+    cout << countWays(11, {1, 5, 10, 25, 50}) << "\n";       // 4
+    cout << canMake(10, {3, 7, 4}) << "\n";                   // 1
+    cout << lis({5, 1, 6, 2, 3, 8}) << "\n";                  // 4
+    cout << lcs("a1b2c3d4e", "zz1yy2xx3ww4vv") << "\n";       // 4
+    return 0;
+}
+
+</script>
+
+<h2>5. Sort / search / count toolbox</h2>
+<p><b>Use when:</b> Sorting, counting, lower/upper_bound, two pointers, priority queue, set. <a class="pill" href="templates/5_sort_search_count.cpp" download>⬇ 5_sort_search_count.cpp</a></p>
+<div class="box tip"><span class="label">✏️ What you usually change</span><ul><li>Delete the parts you don't need. This file is a menu, not one program.</li><li>Values small? A count array is faster than a map.</li><li>Item used up? <code>multiset</code> + <code>lower_bound</code> + <code>erase(it)</code>.</li><li>See the <a href="toolbox.html">Toolbox page</a> for each tool explained.</li></ul></div>
+<script type="text/plain" data-code="cpp">
+// TEMPLATE: the non-graph, non-DP toolbox
+#include <iostream>
+#include <vector>
+#include <algorithm>
+#include <map>
+#include <set>
+#include <queue>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int n;
+    cin >> n;
+    vector<long long> a(n);
+    for (auto &x : a) cin >> x;
+
+    // ---- SORT ----
+    sort(a.begin(), a.end());                       // small -> big
+    // sort(a.begin(), a.end(), greater<long long>()); // big -> small
+    // sort pairs by 2nd value:
+    // sort(v.begin(), v.end(), [](auto &x, auto &y){ return x.second < y.second; });
+
+    // ---- COUNT how often each value appears (values can be huge) ----
+    map<long long, int> cnt;
+    for (auto x : a) cnt[x]++;
+    for (auto &p : cnt) { /* p.first = value, p.second = count */ }
+
+    // ---- BINARY SEARCH in a SORTED array ----
+    long long X = 10;
+    int firstGE = lower_bound(a.begin(), a.end(), X) - a.begin();  // first index with a[i] >= X
+    int firstGT = upper_bound(a.begin(), a.end(), X) - a.begin();  // first index with a[i] >  X
+    int lastLE  = firstGT - 1;                                     // last index with a[i] <= X (-1 = none)
+    int howManyEqual = firstGT - firstGE;
+    (void)lastLE; (void)howManyEqual;
+
+    // ---- TWO POINTERS / SLIDING WINDOW on a sorted array ----
+    long long L = 5;
+    int l = 0, best = 0;
+    for (int r = 0; r < n; r++) {
+        while (a[r] - a[l] > L) l++;                // shrink until window is valid
+        best = max(best, r - l + 1);
+    }
+
+    // ---- PRIORITY QUEUE: always take the biggest ----
+    priority_queue<long long> pq(a.begin(), a.end());   // top() = biggest
+    // priority_queue<long long, vector<long long>, greater<long long>> minpq;  // top() = smallest
+
+    // ---- SET: sorted, can erase, find "smallest >= y" ----
+    set<long long> s(a.begin(), a.end());
+    auto it = s.lower_bound(X);                      // it == s.end() -> none
+    if (it != s.end()) s.erase(it);
+
+    cout << best << "\n";
+    return 0;
+}
+
+</script>
+
+</main>
+</div>
+<script src="assets/site.js"></script>
+<script src="assets/viz.js"></script>
+</body>
+</html>

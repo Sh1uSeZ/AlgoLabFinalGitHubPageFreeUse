@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MST & DSU (Kruskal, union-find) · AlgoLab Library</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="page">
+<nav class="toc" id="toc"></nav>
+<main>
+<div class="kicker">Topic</div>
+<h1>🔗 MST &amp; DSU</h1>
+<p class="lead">Connect every dot using the cheapest set of lines, with no wasted loops. The helper that makes it fast
+  (DSU, "who is in my group?") is useful on its own too.</p>
+
+<h2>What it is</h2>
+<ul>
+  <li><b>Spanning tree</b> = some of the edges that connect all N dots with <b>no loop</b>. It always has exactly N − 1 edges.</li>
+  <li><b>Minimum spanning tree (MST)</b> = the spanning tree with the smallest total cost.</li>
+  <li><b>DSU</b> (disjoint set union, or union-find) = a tiny structure that keeps track of <b>groups</b>.
+    Each group has a <b>leader</b>. Two dots are connected exactly when they have the same leader.</li>
+</ul>
+
+<h2>When to use it</h2>
+<ul>
+  <li>"Connect all cities/houses/computers with <b>minimum total cost</b>."</li>
+  <li>"Split the dots into <b>K groups</b> as cheaply as possible" (stop Kruskal early).</li>
+  <li>"Are A and B connected?", "how many groups?", "merge these two groups" → DSU alone.</li>
+  <li>"Using only roads with length ≤ S, can you get from A to B?" → DSU with a filter.</li>
+</ul>
+
+<h2>Kruskal, step by step</h2>
+<ol class="steps">
+  <li>Every dot starts as its own group (its own leader).</li>
+  <li>Sort the edges from cheapest to most expensive.</li>
+  <li>For each edge (a, b): if a and b have <b>different leaders</b>, take the edge and merge the groups.
+    If they have the <b>same leader</b>, they're already connected and the edge would make a loop, so skip it.</li>
+  <li>Stop when there is 1 group (or K groups, if the problem asks for K).</li>
+</ol>
+<p>Step through it. Colours show the groups. Change "Stop when groups =" to 2 or 3 to see the <b>K groups</b> version.</p>
+<div data-viz="kruskal"></div>
+<div class="box idea"><span class="label">💡 Why stop at K groups?</span>
+Each edge you take merges 2 groups into 1, so <code>groups</code> goes down by 1. Kruskal takes the cheapest
+merges first, so stopping when <code>groups == K</code> gives the cheapest way to end with exactly K groups.
+Every edge you <i>didn't</i> take would only have merged groups you want to keep apart.</div>
+
+<h2>DSU: the group helper</h2>
+<p><code>parent[x]</code> points towards x's leader. Following the pointers ends at the leader. <b>Path compression</b> makes everyone
+  on the way point straight to the leader, so later lookups are almost instant.</p>
+<script type="text/plain" data-code="cpp">
+vector<int> parent;
+
+int findLeader(int x) {                       // who is the leader of x's group?
+    if (parent[x] == x) return x;
+    return parent[x] = findLeader(parent[x]); // path compression
+}
+
+bool join(int a, int b) {                     // merge groups; false = already together
+    a = findLeader(a);
+    b = findLeader(b);
+    if (a == b) return false;
+    parent[a] = b;
+    return true;
+}
+
+// setup: parent.resize(n + 1); for (int i = 0; i <= n; i++) parent[i] = i;
+</script>
+<p>You only need two facts: <code>join(a, b)</code> merges groups (false = would make a loop), and
+  <code>findLeader(a) == findLeader(b)</code> asks "are they connected?".</p>
+
+<h2>Kruskal template (with the lines you change)</h2>
+<script type="text/plain" data-code="pseudo">
+read n, m (and K or other numbers)
+read every edge (a, b, cost)
+every dot is its own leader, groups = n
+sort edges by cost
+for each edge:
+    if groups == K: stop
+    if join(a, b):            ← different groups
+        total += cost, groups -= 1
+print total
+</script>
+<script type="text/plain" data-code="cpp">
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+vector<int> parent;
+int findLeader(int x) { return parent[x] == x ? x : parent[x] = findLeader(parent[x]); }
+bool join(int a, int b) {
+    a = findLeader(a); b = findLeader(b);
+    if (a == b) return false;
+    parent[a] = b;
+    return true;
+}
+
+struct Edge {
+    int a, b;
+    long long c;                                    // ✏️ [A] add fields (e.g. long long len;)
+};
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int n, m, k = 1;
+    cin >> n >> m;                                  // ✏️ [B] match the input order (e.g. >> k)
+    vector<Edge> edges(m);
+    for (auto &e : edges) cin >> e.a >> e.b >> e.c;
+
+    parent.resize(n + 1);
+    for (int i = 0; i <= n; i++) parent[i] = i;
+
+    sort(edges.begin(), edges.end(), [](const Edge &x, const Edge &y) {
+        return x.c < y.c;                           // ✏️ [C] ">" for maximum spanning tree
+    });
+
+    long long total = 0;
+    int groups = n;
+    for (auto &e : edges) {
+        if (groups == k) break;                     // ✏️ [D] stop condition
+        // if (e.len > S) continue;                 // ✏️ [E] skip edges that aren't allowed
+        if (join(e.a, e.b)) {
+            total += e.c;                           // ✏️ [F] what to record
+            groups--;
+        }
+    }
+    cout << total << "\n";                          // ✏️ [G] what to print (−1 if groups != 1?)
+}
+</script>
+
+<h2>Twists and where to change the code</h2>
+<table>
+  <tr><th>The statement says…</th><th>Spot</th><th>What you write</th></tr>
+  <tr><td>Input has extra numbers (K, S, …)</td><td>[B]</td><td><code>cin &gt;&gt; n &gt;&gt; m &gt;&gt; k;</code> in the problem's order</td></tr>
+  <tr><td>An edge has 2 numbers (cost and length…)</td><td>[A] + [B]</td><td>add a field to <code>Edge</code> and read it</td></tr>
+  <tr><td>Dots numbered from 0</td><td>nothing</td><td><code>parent.resize(n + 1)</code> already covers 0..n</td></tr>
+  <tr><td>"Minimum total cost"</td><td>[C]</td><td><code>x.c &lt; y.c</code> (default)</td></tr>
+  <tr><td>"Maximum total"</td><td>[C]</td><td><code>x.c &gt; y.c</code></td></tr>
+  <tr><td>"Split into K groups"</td><td>[D]</td><td><code>if (groups == k) break;</code></td></tr>
+  <tr><td>"Only roads with length ≤ S"</td><td>[E]</td><td><code>if (e.len &gt; S) continue;</code></td></tr>
+  <tr><td>"These roads already exist / must be used"</td><td>before the loop</td><td><code>join()</code> them first, add their cost, <code>groups--</code></td></tr>
+  <tr><td>"Smallest possible biggest edge" (bottleneck)</td><td>[F]</td><td><code>best = e.c;</code> (the last edge taken)</td></tr>
+  <tr><td>"−1 if you can't connect everything"</td><td>[G]</td><td><code>if (groups != 1) cout &lt;&lt; -1; else cout &lt;&lt; total;</code></td></tr>
+  <tr><td>"Are A and B connected?" questions</td><td>[G]</td><td><code>findLeader(A) == findLeader(B) ? "yes" : "no"</code></td></tr>
+  <tr><td>"Max distance between groups when splitting into K"</td><td>after [D]</td><td>the next edge that would still join two groups</td></tr>
+</table>
+
+<h3>DSU alone: "connected using only roads ≤ S?"</h3>
+<script type="text/plain" data-code="cpp">
+for (auto &e : edges)
+    if (e.len <= S) join(e.a, e.b);     // no sorting, no total needed
+cout << (findLeader(A) == findLeader(B) ? "yes" : "no") << "\n";
+</script>
+<div class="box tip"><span class="label">✏️ Many questions with different S?</span>
+Sort the questions by S and the roads by length. Walk through them together, joining roads as S grows (offline queries).
+That's O((M + Q) log) instead of rebuilding the DSU every time.</div>
+
+<h2>Other ways to solve (alternatives)</h2>
+<table>
+  <tr><th>Alternative</th><th>When it's better</th><th>Time</th></tr>
+  <tr><td><b>Prim</b> (grow one tree with a min-heap)</td><td>dense graphs or an adjacency matrix; feels like Dijkstra</td><td>O(M log N), or O(N²) with a matrix</td></tr>
+  <tr><td><b>BFS/DFS</b> for "connected?"</td><td>one question, graph doesn't change</td><td>O(N + M)</td></tr>
+  <tr><td><b>DSU</b> for "connected?"</td><td>many questions, or edges being added over time</td><td>almost O(1) each</td></tr>
+  <tr><td><b>Binary search + BFS</b></td><td>"smallest S that connects A and B" if you forget the DSU trick</td><td>O((N + M) log V)</td></tr>
+</table>
+<script type="text/plain" data-code="cpp" data-title="Prim (alternative to Kruskal)">
+vector<bool> inTree(n + 1, false);
+priority_queue<pair<long long, int>, vector<pair<long long, int>>, greater<>> pq;
+pq.push({0, 1});                       // start anywhere, cost 0
+long long total = 0;
+while (!pq.empty()) {
+    auto [c, u] = pq.top(); pq.pop();
+    if (inTree[u]) continue;
+    inTree[u] = true;
+    total += c;                        // cheapest edge that reaches a new dot
+    for (auto [v, w] : adj[u]) if (!inTree[v]) pq.push({w, v});
+}
+</script>
+
+<h2>Common mistakes</h2>
+<ul>
+  <li>Forgetting to set <code>parent[i] = i</code> for every i.</li>
+  <li><code>parent[a] = b</code> on the <b>original</b> a and b instead of their leaders (always call findLeader first).</li>
+  <li>Sum overflow: use <code>long long total</code>.</li>
+  <li>Graph not connected: Kruskal ends with groups &gt; 1, so check it if the problem needs −1.</li>
+  <li><code>K</code> vs <code>k</code>: C++ is case-sensitive.</li>
+</ul>
+
+<h2>Practice (own examples)</h2>
+<details><summary>P1. Count the groups after all joins.</summary><div><p>Start with <code>groups = n</code>; every successful <code>join</code> does <code>groups--</code>. Or count i with <code>findLeader(i) == i</code>.</p></div></details>
+<details><summary>P2. Size of the biggest group.</summary><div><p>Keep <code>sz[leader]</code>; when joining a into b, do <code>sz[b] += sz[a]</code>. The answer is the max <code>sz</code>.</p></div></details>
+<details><summary>P3. Some cables are already installed (free). Cheapest way to finish the network?</summary><div><p>Join the installed ones first (cost 0), then run Kruskal on the rest.</p></div></details>
+<details><summary>P4. Split N points into K clusters so the closest pair from different clusters is as far apart as possible.</summary><div><p>Kruskal until groups == K. The answer is the cost of the next edge that joins two different groups.</p></div></details>
+
+</main>
+</div>
+<script src="assets/site.js"></script>
+<script src="assets/viz.js"></script>
+</body>
+</html>

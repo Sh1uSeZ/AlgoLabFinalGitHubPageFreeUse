@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toolbox: counting, two pointers, prefix sums, heaps, sets · AlgoLab Library</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="page">
+<nav class="toc" id="toc"></nav>
+<main>
+<div class="kicker">Topic</div>
+<h1>🧰 Toolbox</h1>
+<p class="lead">Many test problems aren't "a big algorithm". They're one of these small tools plus a careful loop.
+  Learn to recognise them and you'll finish those problems in 10 minutes.</p>
+
+<h2>1. Sort &amp; count</h2>
+<p><b>Signal:</b> "most frequent", "how many times", "appears at least 3 times", "print every value that…".</p>
+<table>
+  <tr><th>Values are…</th><th>Use</th><th>Why</th></tr>
+  <tr><td>small (0 … 10⁶)</td><td>count array <code>cnt[v]++</code></td><td>fastest, simplest</td></tr>
+  <tr><td>big or negative</td><td><code>map&lt;long long,int&gt; cnt</code></td><td>keys come out sorted (good for "smallest on tie")</td></tr>
+  <tr><td>anything, no extra memory</td><td><code>sort</code> then count runs of equal values</td><td>equal values end up next to each other</td></tr>
+</table>
+<script type="text/plain" data-code="cpp" data-title="Most frequent value, smallest on a tie">
+map<long long, int> cnt;
+for (long long x : a) cnt[x]++;
+long long best = 0; int bestC = 0;
+for (auto &p : cnt)                     // keys go small → big
+    if (p.second > bestC) { bestC = p.second; best = p.first; }   // ✏️ ">" keeps the smaller on ties
+</script>
+<script type="text/plain" data-code="cpp" data-title="Sort, then walk through runs of equal values">
+sort(a.begin(), a.end());
+for (int i = 0; i < n; ) {
+    int j = i;
+    while (j < n && a[j] == a[i]) j++;  // a[i..j-1] are all equal
+    int count = j - i;
+    // ✏️ use (a[i], count) here, e.g. if (count >= 3) answer++;
+    i = j;
+}
+</script>
+<p><b>Differences between neighbours:</b> to count the gaps <code>|a[i] − a[i+1]|</code> (or <code>a[i]</code> vs <code>a[i+2]</code>), loop and do <code>cnt[abs(a[i]-a[i+1])]++</code>. Make the count array as big as the biggest possible difference.</p>
+
+<h2>2. "Last seen" map</h2>
+<p><b>Signal:</b> "the nearest earlier item with the same value", "longest distance between two equal values", "has this appeared before?"</p>
+<script type="text/plain" data-code="cpp">
+map<int, int> last;                     // last[v] = index where v was seen most recently
+for (int i = 0; i < n; i++) {
+    if (last.count(a[i])) {
+        int gap = i - last[a[i]];       // ✏️ use the previous index here
+    }
+    last[a[i]] = i;                     // ✏️ keep the FIRST index instead? then only set it if it's missing
+}
+</script>
+<p><b>Within ±K:</b> if "equal" means "differs by at most K" and values are small, use an array <code>last[v]</code> and check every v from a[i] − K to a[i] + K. That's O(N·K).</p>
+
+<h2>3. Two pointers / sliding window</h2>
+<p><b>Signal:</b> "longest/shortest <b>block</b> (contiguous part) such that…", where adding an element can only make it
+  "worse" (sum grows, max − min grows). Then the left end never needs to move back.</p>
+<div data-viz="window"></div>
+<script type="text/plain" data-code="cpp" data-title="Longest block with sum ≤ S (numbers ≥ 0)">
+int l = 0, best = 0;
+long long sum = 0;
+for (int r = 0; r < n; r++) {
+    sum += a[r];                         // add the new right element
+    while (sum > S) sum -= a[l++];       // ✏️ the "broken" rule; shrink from the left
+    best = max(best, r - l + 1);
+}
+</script>
+<script type="text/plain" data-code="cpp" data-title="Longest block with max − min ≤ L (use a multiset for the window)">
+multiset<long long> w;
+int l = 0, best = 0;
+for (int r = 0; r < n; r++) {
+    w.insert(a[r]);
+    while (*w.rbegin() - *w.begin() > L) w.erase(w.find(a[l++]));   // erase ONE copy
+    best = max(best, r - l + 1);
+}
+// Alternative: if you may pick ANY items (not a block), sort first, then use the same window.
+</script>
+<div class="box tip"><span class="label">🔁 Circular arrays</span>
+If the list goes around in a circle (the last item is next to the first), <b>copy the array twice</b> (a + a) and only allow
+windows of length ≤ n. Or, if n is small, just try every start and walk forward up to n steps.</div>
+
+<h2 id="prefix">4. Prefix sums</h2>
+<p><b>Signal:</b> "sum from l to r", many queries, "sum of a rectangle", "best rectangle with area ≥ A".</p>
+<div data-viz="prefix"></div>
+<script type="text/plain" data-code="cpp" data-title="1D">
+vector<long long> P(n + 1, 0);           // P[i] = a[1] + … + a[i]
+for (int i = 1; i <= n; i++) P[i] = P[i - 1] + a[i];
+// sum of a[l..r] = P[r] - P[l - 1]
+</script>
+<div data-viz="prefix2d"></div>
+<script type="text/plain" data-code="cpp" data-title="2D">
+long long P[1005][1005];                 // global
+for (int i = 1; i <= R; i++)
+    for (int j = 1; j <= C; j++)
+        P[i][j] = A[i][j] + P[i - 1][j] + P[i][j - 1] - P[i - 1][j - 1];
+
+auto rect = [&](int r1, int c1, int r2, int c2) {   // inclusive, 1-indexed
+    return P[r2][c2] - P[r1 - 1][c2] - P[r2][c1 - 1] + P[r1 - 1][c1 - 1];
+};
+// Try every rectangle: 4 loops = O(R²C²); fine for R, C ≤ ~50–70.
+</script>
+<p><b>Alternative:</b> a <b>difference array</b> does the reverse ("add v to every a[l..r]" many times): <code>D[l] += v; D[r+1] -= v;</code>, then prefix-sum D once at the end.</p>
+
+<h2>5. Priority queue (heap)</h2>
+<p><b>Signal:</b> "always take the biggest/smallest <b>right now</b>", and items keep being added or changed.</p>
+<script type="text/plain" data-code="cpp">
+priority_queue<long long> maxHeap;                                   // top() = biggest
+priority_queue<long long, vector<long long>, greater<long long>> minHeap;   // top() = smallest
+
+// "K times: take the biggest pile, add it to the answer, put half back"
+for (int step = 0; step < K && !maxHeap.empty(); step++) {
+    long long x = maxHeap.top(); maxHeap.pop();
+    answer += x;                          // ✏️ what one step does
+    if (x / 2 > 0) maxHeap.push(x / 2);   // ✏️ what goes back
+}
+</script>
+<p><b>Alternative:</b> if nothing is ever added back, just <b>sort once</b> and loop. A heap is only needed when the list changes.</p>
+
+<h2>6. Set / multiset: find &amp; remove</h2>
+<p><b>Signal:</b> "find the cheapest item ≥ X, use it, it's gone", "does value v exist?", "look up a partner".</p>
+<script type="text/plain" data-code="cpp">
+multiset<long long> s(a.begin(), a.end());   // multiset keeps duplicates
+auto it = s.lower_bound(x);                   // first ≥ x   (O(log N))
+if (it == s.end()) cout << "none\n";
+else { cout << *it << "\n"; s.erase(it); }    // erase(it) removes ONE copy
+// s.erase(value) would remove ALL copies of that value!
+</script>
+<div class="box idea"><span class="label">💡 Same item in several lists</span>
+If an item is in 3 sets (for example sorted by 3 different features) and it gets used, erase it from <b>all 3</b>.
+Store pairs <code>(value, id)</code> so you can find the exact item in the other sets.</div>
+<p><b>Lookup for pairs:</b> "is there an item with value L − w (and a different colour)?" → put everything in a <code>set&lt;pair&lt;int,int&gt;&gt;</code> and use <code>s.count({L - w, otherColour})</code>.</p>
+
+<h2>7. Simulation</h2>
+<p><b>Signal:</b> the statement describes rules step by step ("every day…", "each customer…"), and N is small enough to just do it.</p>
+<ol class="steps">
+  <li>Write down the <b>state</b> (what changes): current day, money left, hours used per day, …</li>
+  <li>Write one loop that applies the rules <b>in exactly the order the statement says</b>.</li>
+  <li>Use arrays for "per day / per slot" limits: <code>hours[day]</code>, <code>space[slot]</code>.</li>
+  <li><b>Check before you add</b>: <code>if (hours[d] + h &lt;= LIMIT) hours[d] += h; else …</code></li>
+</ol>
+<p><b>Use <code>/</code> and <code>%</code> for "how many of this fits":</b> <code>count = money / price; money %= price;</code>.</p>
+<p><b>Alternative:</b> if the simulation is too slow (10⁹ steps), look for a pattern or jump many steps at once with math.</p>
+
+<h2>8. Brute force (it's allowed!)</h2>
+<p>If N is small, trying everything is the <b>safest</b> solution. Check the limits first.</p>
+<table>
+  <tr><th>Try every…</th><th>Loops</th><th>OK for</th></tr>
+  <tr><td>pair (i, j)</td><td>2 nested</td><td>N ≤ 5000</td></tr>
+  <tr><td>cell, then its whole row + column</td><td>R·C·(R+C)</td><td>R, C ≤ 300</td></tr>
+  <tr><td>block [l, r] with a running sum</td><td>2 nested</td><td>N ≤ 5000</td></tr>
+  <tr><td>subset</td><td><code>for mask in 0 .. 2ᴺ−1</code></td><td>N ≤ 20</td></tr>
+  <tr><td>order</td><td><code>next_permutation</code></td><td>N ≤ 9</td></tr>
+</table>
+<script type="text/plain" data-code="cpp" data-title="Row + column sums without re-adding every time">
+// precompute once, then each cell is O(1)
+for (int i = 0; i < R; i++) for (int j = 0; j < C; j++) { rowSum[i] += g[i][j]; colSum[j] += g[i][j]; }
+// cross through (i, j) = rowSum[i] + colSum[j] - g[i][j]   (don't count the centre twice)
+</script>
+
+<h2>Other ways to solve (alternatives)</h2>
+<table>
+  <tr><th>Tool</th><th>Faster alternative</th><th>Simpler alternative</th></tr>
+  <tr><td>map counting</td><td>count array (small values)</td><td>sort + runs</td></tr>
+  <tr><td>two pointers</td><td>— (already O(N))</td><td>brute force all blocks O(N²)</td></tr>
+  <tr><td>prefix sums</td><td>—</td><td>add up the range each time O(N) per query</td></tr>
+  <tr><td>priority queue</td><td>sort once (if no items come back)</td><td>find the max with a loop each step O(N) per step</td></tr>
+  <tr><td>multiset lower_bound</td><td>—</td><td>sorted vector + mark used (O(N) to skip used items)</td></tr>
+</table>
+
+<h2>Common mistakes</h2>
+<ul>
+  <li><code>multiset::erase(value)</code> removes <b>every</b> copy. Use <code>erase(find(value))</code>.</li>
+  <li>Count array too small (difference values up to max − min).</li>
+  <li>Prefix sums with <code>int</code>: overflow. Use <code>long long</code>.</li>
+  <li>2D prefix: forgetting the <code>+ P[r1-1][c1-1]</code> corner.</li>
+  <li>Two pointers on arrays with <b>negative</b> numbers: the window trick breaks. Use prefix sums + map instead.</li>
+</ul>
+
+</main>
+</div>
+<script src="assets/site.js"></script>
+<script src="assets/viz.js"></script>
+</body>
+</html>

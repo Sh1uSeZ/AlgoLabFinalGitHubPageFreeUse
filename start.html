@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to think about a problem · AlgoLab Library</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="page">
+<nav class="toc" id="toc"></nav>
+<main>
+<div class="kicker">Start here</div>
+<h1>How to think about a problem</h1>
+<p class="lead">Most people get stuck before writing any code. They don't know <i>what</i> to write. This page gives
+  you a fixed routine so you always know the next step.</p>
+
+<h2>The routine (do it every time)</h2>
+<ol class="steps">
+  <li><b>Say the problem in one sentence, in your own words.</b> If you can't, you don't understand it yet. Re-read the
+    input/output section and the sample.</li>
+  <li><b>Solve the sample by hand on paper.</b> Draw the dots and lines, the table, or the timeline. This is the most
+    important step. Your hand method <i>is</i> your first algorithm.</li>
+  <li><b>Look at the limits (N, M, values).</b> They tell you how fast the code must be (see the table below).</li>
+  <li><b>Match the signal words</b> to a topic (see <a href="cheatsheet.html">Cheat sheet</a>).</li>
+  <li><b>Write pseudocode</b>: short English lines, one action per line.</li>
+  <li><b>Copy the template</b> for that topic and change only the marked lines.</li>
+  <li><b>Run the sample.</b> If it's wrong, print your array or table and compare it with your paper.</li>
+</ol>
+
+<div class="box idea"><span class="label">💡 The big secret</span>
+Your code should do <b>exactly</b> what your hand did in step 2, just faster. If you can't do it by hand, you
+can't code it. Go back to step 2 with a smaller example.</div>
+
+<h2>Read the limits: N tells you the algorithm</h2>
+<p>A judge runs about <b>10⁸ (100 million) simple steps per second</b>. Put the biggest N into your idea's
+  complexity. If the result is far above 10⁸, the idea is too slow, no matter how correct it is.</p>
+<table>
+  <tr><th>Biggest N</th><th>Allowed</th><th>Usually means</th></tr>
+  <tr><td>N ≤ 10</td><td>O(N!)</td><td>try every order</td></tr>
+  <tr><td>N ≤ 20</td><td>O(2ᴺ)</td><td>try every subset, bitmask</td></tr>
+  <tr><td>N ≤ 500</td><td>O(N³)</td><td>three loops, Floyd–Warshall</td></tr>
+  <tr><td>N ≤ 5,000</td><td>O(N²)</td><td>two loops, 2D DP table</td></tr>
+  <tr><td>N ≤ 200,000 – 1,000,000</td><td>O(N log N)</td><td>sort, binary search, set/map, priority queue, Dijkstra</td></tr>
+  <tr><td>N ≤ 10⁷ or more</td><td>O(N)</td><td>one pass, two pointers, prefix sums</td></tr>
+  <tr><td>N ≤ 10¹⁸</td><td>O(log N)</td><td>math or binary search on the answer</td></tr>
+</table>
+<div data-viz="complexity"></div>
+
+<h2>Signal words → topic</h2>
+<table>
+  <tr><th>If you see…</th><th>Think…</th></tr>
+  <tr><td>dots/cities/rooms + lines/roads/tunnels</td><td>a <b>graph</b> → BFS / Dijkstra / MST / DSU</td></tr>
+  <tr><td>"minimum number of moves/steps", grid maze</td><td><b>BFS</b></td></tr>
+  <tr><td>"minimum total cost/time", roads with lengths</td><td><b>Dijkstra</b></td></tr>
+  <tr><td>"connect all with minimum cost", "K groups"</td><td><b>MST (Kruskal)</b></td></tr>
+  <tr><td>"connected?", "same group?", merging</td><td><b>DSU</b></td></tr>
+  <tr><td>"number of ways", "max/min value" with choices that affect the future</td><td><b>DP</b></td></tr>
+  <tr><td>two strings, "longest common…", "edit"</td><td><b>DP on two strings (LCS)</b></td></tr>
+  <tr><td>"as many as possible", "schedule", "always pick the …"</td><td><b>Greedy</b> (+ sort or priority queue)</td></tr>
+  <tr><td>"sorted", "≥ X", "how many ≤ X", "smallest value such that it works"</td><td><b>Binary search</b></td></tr>
+  <tr><td>"most frequent", "count how many"</td><td><b>sort / map / count array</b></td></tr>
+  <tr><td>"longest block where…", "max − min ≤ L"</td><td><b>two pointers</b></td></tr>
+  <tr><td>"sum from l to r", many queries, rectangles</td><td><b>prefix sums</b></td></tr>
+</table>
+
+<h2>From English to pseudocode</h2>
+<p>Pseudocode is just your hand method written as short steps. Rules:</p>
+<ul>
+  <li>One action per line. Start lines with verbs: <i>read, sort, for each, if, add, take, print</i>.</li>
+  <li>Name your data: "<code>dist[v]</code> = fewest steps to reach v", "<code>dp[x]</code> = best answer for x".
+    <b>Write what each array means in words</b>; most bugs come from not knowing that.</li>
+  <li>Don't write C++ yet: no semicolons, no types.</li>
+</ul>
+
+<h3>Example: "Find the most frequent number. If there's a tie, print the smallest."</h3>
+<p><b>By hand</b> with <code>5 3 5 2 3 5</code>: I count each one (5 → 3 times, 3 → 2, 2 → 1). The biggest count is 3, so the answer is 5.</p>
+<script type="text/plain" data-code="pseudo">
+read n and the n numbers
+cnt[v] = how many times v appears      ← write what it MEANS
+for each number v: cnt[v] += 1
+best = -1
+for v from small to big:               ← small to big handles the tie rule
+    if cnt[v] > cnt[best]: best = v    ← strictly bigger, so ties keep the smaller v
+print best
+</script>
+<p>Now the C++ is almost a translation:</p>
+<script type="text/plain" data-code="cpp">
+#include <iostream>
+#include <map>
+using namespace std;
+
+int main() {
+    int n;
+    cin >> n;
+    map<int, int> cnt;                   // cnt[v] = how many times v appears
+    for (int i = 0; i < n; i++) {
+        int v;
+        cin >> v;
+        cnt[v]++;
+    }
+    int best = 0, bestCount = 0;
+    for (auto &p : cnt) {                // a map goes from small key to big key
+        if (p.second > bestCount) {      // strictly bigger → ties keep the smaller one
+            best = p.first;
+            bestCount = p.second;
+        }
+    }
+    cout << best << "\n";
+}
+</script>
+
+<h2>C++ habits that save marks</h2>
+<table>
+  <tr><th>Habit</th><th>Why</th></tr>
+  <tr><td><code>ios::sync_with_stdio(false); cin.tie(nullptr);</code></td><td>Fast input. Without it, reading 10⁶ numbers can be too slow.</td></tr>
+  <tr><td>Use <code>long long</code> for sums and costs</td><td><code>int</code> stops at about 2.1 × 10⁹. 10⁵ numbers × 10⁹ overflows.</td></tr>
+  <tr><td>Check 0-indexed vs 1-indexed</td><td>If dots are numbered 1..N, make arrays size <code>N + 1</code>.</td></tr>
+  <tr><td>Print <code>"\n"</code>, not <code>endl</code></td><td><code>endl</code> flushes every time and is slow.</td></tr>
+  <tr><td>"Impossible" case</td><td>Read the output section: −1? "no"? 0? Test a case where it happens.</td></tr>
+  <tr><td>Global big arrays</td><td><code>int A[5005][5005]</code> inside <code>main</code> can crash (stack). Put it outside <code>main</code>.</td></tr>
+</table>
+
+<h2>How to test on Windows</h2>
+<p>Save the sample input to a file, compile, and feed the file to your program.</p>
+<script type="text/plain" data-code="text">
+g++ -O2 -std=c++17 -o prog prog.cpp
+prog < sample1.txt          (Command Prompt)
+cmd /c ".\prog.exe < sample1.txt"     (PowerShell)
+</script>
+<div class="box warn"><span class="label">⚠️ PowerShell trap</span>
+<code>Get-Content sample.txt | .\prog.exe</code> can add an invisible character (a "BOM") at the start of the
+input. Then <code>cin &gt;&gt; n</code> fails, n is garbage, and your program crashes or prints nonsense even though
+your code is right. Use the <code>cmd /c "… &lt; file"</code> form above.</div>
+
+<h2>When the output is wrong</h2>
+<ol class="steps">
+  <li>Make the smallest input that still fails (2–4 items).</li>
+  <li>Print your main array/table after each step: <code>cerr &lt;&lt; "dp[" &lt;&lt; x &lt;&lt; "]=" &lt;&lt; dp[x] &lt;&lt; "\n";</code></li>
+  <li>Do the same input by hand. The <b>first</b> place where paper and program disagree is the bug.</li>
+  <li>Common causes: wrong base case, loop off by one, <code>int</code> overflow, forgot to reset between test cases, wrong index base.</li>
+</ol>
+
+</main>
+</div>
+<script src="assets/site.js"></script>
+<script src="assets/viz.js"></script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binary search · AlgoLab Library</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="page">
+<nav class="toc" id="toc"></nav>
+<main>
+<div class="kicker">Topic</div>
+<h1>🔍 Binary search</h1>
+<p class="lead">In sorted data, look at the middle and throw away the half that can't contain the answer.
+  1,000,000 items → only about 20 looks.</p>
+
+<h2>What it is</h2>
+<p>Like guessing a number from 1 to 100 when someone says "higher" or "lower": guess 50, then 25 or 75, and so on.
+  Each guess cuts the possibilities in half, so it takes O(log N) steps.</p>
+<p>It works whenever there is a <b>"no no no … yes yes yes"</b> pattern: once the condition becomes true, it stays true.
+  Binary search finds the <b>first yes</b>.</p>
+
+<h2>When to use it</h2>
+<ul>
+  <li>Sorted array plus "first value ≥ X", "how many values ≤ X", "closest value to X".</li>
+  <li>Many queries (Q up to 10⁵) on the same data: sort once, then each query is O(log N).</li>
+  <li>"For each i, count partners j with a[i] + a[j] in some range" → sort, then 2 binary searches per i.</li>
+  <li><b>"Smallest X such that it's possible"</b> / "maximise the minimum" → binary search on the <b>answer</b>.</li>
+</ul>
+
+<h2>See it work</h2>
+<div data-viz="binary"></div>
+
+<h2>Use the built-in functions</h2>
+<p>You almost never need to write the loop yourself. C++ has it (the array must be <b>sorted</b>):</p>
+<table>
+  <tr><th>You want…</th><th>C++</th></tr>
+  <tr><td>index of the first value ≥ x</td><td><code>lower_bound(a.begin(), a.end(), x) - a.begin()</code></td></tr>
+  <tr><td>index of the first value &gt; x</td><td><code>upper_bound(a.begin(), a.end(), x) - a.begin()</code></td></tr>
+  <tr><td>how many values are &lt; x</td><td><code>lower_bound(...) - a.begin()</code></td></tr>
+  <tr><td>how many values are ≤ x</td><td><code>upper_bound(...) - a.begin()</code></td></tr>
+  <tr><td>how many values equal x</td><td><code>upper_bound(x) - lower_bound(x)</code></td></tr>
+  <tr><td>how many values are in [L, R]</td><td><code>upper_bound(R) - lower_bound(L)</code></td></tr>
+  <tr><td>the largest value ≤ x</td><td><code>it = upper_bound(x)</code>; if <code>it != a.begin()</code> then <code>*prev(it)</code></td></tr>
+  <tr><td>does x exist?</td><td><code>binary_search(a.begin(), a.end(), x)</code></td></tr>
+</table>
+<script type="text/plain" data-code="cpp">
+vector<long long> a(n);
+for (auto &x : a) cin >> x;
+sort(a.begin(), a.end());                        // REQUIRED first
+
+while (q--) {
+    long long x;
+    cin >> x;
+    int firstAtLeast = lower_bound(a.begin(), a.end(), x) - a.begin();
+    if (firstAtLeast == n) cout << "none\n";     // ✏️ the "not found" output
+    else cout << a[firstAtLeast] << "\n";
+}
+</script>
+<div class="box idea"><span class="label">💡 With a set or map</span>
+<code>set&lt;int&gt; s;</code> has its own <code>s.lower_bound(x)</code>, which is fast (O(log N)). Use it when items are added and
+removed while you search (for example, "sell the cheapest phone ≥ budget and remove it"). Don't use
+<code>lower_bound(s.begin(), s.end(), x)</code> on a set: that one is slow.</div>
+
+<h2>Writing the loop yourself (the safe pattern)</h2>
+<p>Write <code>ok(x)</code> = "is x good enough?". It must be false…false, true…true. This finds the <b>first true</b>:</p>
+<script type="text/plain" data-code="cpp">
+long long lo = MIN_POSSIBLE, hi = MAX_POSSIBLE;     // ✏️ answer is somewhere in [lo, hi]
+while (lo < hi) {
+    long long mid = lo + (hi - lo) / 2;
+    if (ok(mid)) hi = mid;                          // mid works → answer is mid or smaller
+    else lo = mid + 1;                              // mid fails → answer is bigger
+}
+// lo == hi == the smallest value where ok() is true
+</script>
+<div class="box warn"><span class="label">⚠️ For "the LAST true" (biggest that works)</span>
+Flip it: <code>mid = lo + (hi - lo + 1) / 2; if (ok(mid)) lo = mid; else hi = mid - 1;</code>.
+The <code>+1</code> stops an infinite loop when lo and hi are next to each other.</div>
+
+<h2>Binary search on the answer</h2>
+<p><b>Example:</b> N boxes with weights in a line. Split them into K trucks (each truck takes a block of boxes next to
+  each other). Make the heaviest truck as light as possible.</p>
+<ol class="steps">
+  <li>Guess a capacity C. <b>Check</b> greedily: fill a truck until the next box doesn't fit, then start a new one. Count the trucks.</li>
+  <li>If trucks ≤ K, then C works, and every bigger C works too. That's the "no no … yes yes" pattern.</li>
+  <li>Binary search the smallest C that works.</li>
+</ol>
+<script type="text/plain" data-code="cpp">
+auto ok = [&](long long C) {
+    int trucks = 1; long long load = 0;
+    for (long long w : box) {
+        if (w > C) return false;               // one box alone doesn't fit
+        if (load + w > C) { trucks++; load = 0; }
+        load += w;
+    }
+    return trucks <= K;
+};
+long long lo = 1, hi = sumOfAllBoxes;
+while (lo < hi) {
+    long long mid = lo + (hi - lo) / 2;
+    if (ok(mid)) hi = mid; else lo = mid + 1;
+}
+cout << lo << "\n";
+</script>
+
+<h2>Twists</h2>
+<table>
+  <tr><th>The statement says…</th><th>Do this</th></tr>
+  <tr><td>"for each item, count partners in a value range"</td><td>sort, then for each i: <code>upper_bound(hi) − lower_bound(lo)</code>; careful not to count i with itself or twice</td></tr>
+  <tr><td>"you can buy item X only if price ≤ budget + Y"</td><td><code>upper_bound(budget + Y)</code> → everything before it is affordable</td></tr>
+  <tr><td>"closest value to x"</td><td>check <code>lower_bound</code> and the element just before it</td></tr>
+  <tr><td>"minimum time so that …", "maximum minimum distance"</td><td>binary search on the answer + greedy check</td></tr>
+  <tr><td>real numbers (e.g. a square root)</td><td>loop 100 times with <code>double</code>: <code>mid = (lo+hi)/2</code></td></tr>
+  <tr><td>items get removed after use</td><td><code>multiset</code> + <code>s.lower_bound()</code> + <code>s.erase(it)</code></td></tr>
+</table>
+
+<h2>Other ways to solve (alternatives)</h2>
+<table>
+  <tr><th>Alternative</th><th>When</th></tr>
+  <tr><td><b>Two pointers</b></td><td>you're scanning both sorted lists in order anyway (pairs with sum ≤ X): O(N) after sorting</td></tr>
+  <tr><td><b>Count array / prefix sums</b></td><td>values are small (≤ 10⁶): <code>cnt[v]</code> and prefix sums answer "how many ≤ x" in O(1)</td></tr>
+  <tr><td><b>map / set</b></td><td>data changes between queries</td></tr>
+  <tr><td><b>Plain loop</b></td><td>N·Q ≤ 10⁸: just check everything (simple and safe)</td></tr>
+</table>
+
+<h2>Common mistakes</h2>
+<ul>
+  <li>Forgot to <b>sort</b> first.</li>
+  <li>Mixing up lower_bound (≥) and upper_bound (&gt;). Say the condition out loud.</li>
+  <li>Using the result without checking it's not <code>end()</code>.</li>
+  <li><code>(lo + hi) / 2</code> overflow with big ints: use <code>lo + (hi - lo) / 2</code> and <code>long long</code>.</li>
+  <li>The check function isn't monotonic (not "false…false, true…true"), so binary search gives garbage.</li>
+</ul>
+
+<h2>Practice (own examples)</h2>
+<details><summary>P1. Count pairs i &lt; j with a[i] + a[j] ≤ X.</summary><div><p>Sort. For each i, partners j &gt; i need a[j] ≤ X − a[i]: <code>upper_bound(a.begin()+i+1, a.end(), X-a[i])</code>. Alternative: two pointers from both ends.</p></div></details>
+<details><summary>P2. Place C cows in N stalls (positions) so the minimum distance between cows is as large as possible.</summary><div><p>Binary search the distance D (last true). Check: greedily place a cow whenever the gap from the last one is ≥ D.</p></div></details>
+<details><summary>P3. Integer square root of N ≤ 10¹⁸.</summary><div><p>Last x with x·x ≤ N. Watch overflow: compare <code>x &lt;= N / x</code>.</p></div></details>
+
+</main>
+</div>
+<script src="assets/site.js"></script>
+<script src="assets/viz.js"></script>
+</body>
+</html>

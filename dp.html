@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dynamic programming (DP) · AlgoLab Library</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="page">
+<nav class="toc" id="toc"></nav>
+<main>
+<div class="kicker">Topic</div>
+<h1>🧮 Dynamic programming (DP)</h1>
+<p class="lead">Solve small versions of the problem first, <b>write the answers in a table</b>, and build bigger answers
+  from smaller ones. DP is just "recursion with a memory".</p>
+
+<h2>What it is, in one picture</h2>
+<p>How many ways to climb 5 stairs taking 1 or 2 steps at a time?</p>
+<ul>
+  <li>To stand on stair 5, your <b>last move</b> was either from stair 4 (1 step) or from stair 3 (2 steps).</li>
+  <li>So <code>ways[5] = ways[4] + ways[3]</code>. The same is true for every stair.</li>
+  <li>Start from <code>ways[0] = 1</code> (stand still), <code>ways[1] = 1</code>, then fill left to right:</li>
+</ul>
+<table>
+  <tr><th>stair</th><td>0</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr>
+  <tr><th>ways</th><td>1</td><td>1</td><td>1+1 = 2</td><td>2+1 = 3</td><td>3+2 = 5</td><td><b>5+3 = 8</b></td></tr>
+</table>
+<p>That's all DP is: <b>a table + a rule that fills each cell from cells already filled.</b></p>
+
+<h2>When to use it</h2>
+<ul>
+  <li>"<b>How many ways</b>…", "<b>minimum / maximum</b> … if you choose well", "<b>longest</b> …", "<b>can</b> you make …?"</li>
+  <li>Each choice <b>affects later choices</b> (so greedy breaks).</li>
+  <li>The same small question shows up again and again if you solve it by brute force.</li>
+  <li>Limits fit a table: N ≤ 5000 for 2D tables, N·W ≤ ~10⁷–10⁸ for knapsack.</li>
+</ul>
+
+<h2>The 5-step recipe (turn any DP into pseudocode)</h2>
+<ol class="steps">
+  <li><b>State:</b> write in English what one cell means. <i>"dp[x] = the fewest coins to make amount x."</i>
+    If you can't write this sentence, stop and think. Everything else follows from it.</li>
+  <li><b>Transition (the "last choice" trick):</b> ask <i>"what was the LAST thing I did to reach this state?"</i>
+    Every possible last choice leads to a smaller state. Combine them with min / max / + .</li>
+  <li><b>Base case:</b> the smallest states you know without thinking (dp[0] = 0, empty string = 0, …).</li>
+  <li><b>Order:</b> fill cells so the ones you need are already done (usually small → big).</li>
+  <li><b>Answer:</b> which cell holds the final answer? (dp[N]? dp[N][M]? the max over all cells?)</li>
+</ol>
+<div class="box idea"><span class="label">💡 Write the 5 lines as comments first</span>
+Before any code, write:<br>
+<code>// dp[x] = …</code><br><code>// last choice: …  → dp[x] = min/max/sum of …</code><br><code>// base: …</code><br><code>// order: x from … to …</code><br><code>// answer: …</code><br>
+Then the loops almost write themselves.</div>
+
+<h2>Family 1: one list (1D DP): coins</h2>
+<p><b>Fewest coins:</b> state <code>dp[x]</code> = fewest coins to make x. Last choice = the last coin c.
+  So <code>dp[x] = min over coins c ≤ x of dp[x − c] + 1</code>. Base <code>dp[0] = 0</code>. Answer <code>dp[T]</code>.</p>
+<p><b>Count ways:</b> <code>ways[x] += ways[x − c]</code>, with <b>coins in the outer loop</b> so 1+3 and 3+1 count once.</p>
+<div data-viz="coins"></div>
+<script type="text/plain" data-code="cpp" data-title="Fewest coins (unbounded: each coin can be used many times)">
+const int INF = 1e9;
+vector<int> dp(T + 1, INF);           // dp[x] = fewest coins to make x
+dp[0] = 0;                            // base
+for (int x = 1; x <= T; x++)          // order: small → big
+    for (int c : coins)               // last coin used
+        if (c <= x && dp[x - c] != INF)
+            dp[x] = min(dp[x], dp[x - c] + 1);
+cout << (dp[T] == INF ? -1 : dp[T]) << "\n";
+</script>
+<script type="text/plain" data-code="cpp" data-title="Number of ways (order doesn't matter)">
+vector<long long> ways(T + 1, 0);
+ways[0] = 1;                          // one way to make 0: take nothing
+for (int c : coins)                   // coins OUTSIDE → combinations, not orders
+    for (int x = c; x <= T; x++)
+        ways[x] += ways[x - c];       // (add % MOD if the problem says so)
+</script>
+
+<h2>Family 2: each item used once (0/1 knapsack)</h2>
+<p><b>Problem:</b> items with weight w and value v, bag capacity W. Each item at most once. Max value?</p>
+<p>State <code>dp[c]</code> = best value with capacity c using the items seen so far. For each item: take it
+  (<code>dp[c − w] + v</code>) or not (<code>dp[c]</code>).</p>
+<script type="text/plain" data-code="cpp">
+vector<long long> dp(W + 1, 0);       // dp[c] = best value with capacity c
+for (int i = 0; i < n; i++)
+    for (int c = W; c >= w[i]; c--)   // ✏️ BACKWARDS → each item used once
+        dp[c] = max(dp[c], dp[c - w[i]] + v[i]);
+cout << dp[W] << "\n";
+</script>
+<div class="box warn"><span class="label">⚠️ The one-line difference</span>
+Loop <code>c</code> <b>backwards</b> (W → w) = each item once (0/1). Loop <b>forwards</b> (w → W) = unlimited copies (unbounded).
+Same code, different direction.</div>
+
+<h2>Family 3: best sequence ending here (LIS)</h2>
+<p>State <code>dp[i]</code> = length of the longest increasing subsequence that <b>ends at i</b>. Last choice = which earlier
+  j comes before i: <code>dp[i] = 1 + max(dp[j])</code> for j &lt; i with a[j] &lt; a[i]. Answer = the <b>max of all</b> dp[i].</p>
+<div data-viz="lis"></div>
+<script type="text/plain" data-code="cpp" data-title="O(N²): fine for N ≤ 5000">
+vector<int> dp(n, 1);                 // dp[i] = LIS ending exactly at i
+int best = 0;
+for (int i = 0; i < n; i++) {
+    for (int j = 0; j < i; j++)
+        if (a[j] < a[i])              // ✏️ "<" strictly increasing, "<=" non-decreasing
+            dp[i] = max(dp[i], dp[j] + 1);
+    best = max(best, dp[i]);
+}
+</script>
+<script type="text/plain" data-code="cpp" data-title="Alternative: O(N log N) for N up to 10⁵+">
+vector<int> tails;                    // tails[k] = smallest end of an increasing run of length k+1
+for (int x : a) {
+    auto it = lower_bound(tails.begin(), tails.end(), x);   // upper_bound for non-decreasing
+    if (it == tails.end()) tails.push_back(x);
+    else *it = x;
+}
+cout << tails.size() << "\n";
+</script>
+
+<h2>Family 4: two strings (LCS and friends)</h2>
+<p>State <code>T[i][j]</code> = answer using the first i letters of A and the first j letters of B.
+  Look at the <b>last letters</b> A[i] and B[j]:</p>
+<ul>
+  <li>They <b>match</b> → use them as a pair: <code>T[i][j] = T[i−1][j−1] + 1</code> (diagonal).</li>
+  <li>They <b>don't</b> → throw one away: <code>T[i][j] = max(T[i−1][j], T[i][j−1])</code> (up or left).</li>
+</ul>
+<p>Base: row 0 and column 0 are 0 (empty string). Answer: <code>T[n][m]</code>.</p>
+<p><b>Variant: "longest subsequence that appears twice in ONE string":</b> it's LCS of the string with itself,
+  but a letter may not pair with <b>its own position</b>, so add <code>i != j</code> to the match rule. Pick "Repeated" in the dropdown.</p>
+<div data-viz="lcs"></div>
+<script type="text/plain" data-code="cpp">
+int T[5005][5005];                    // global: big arrays go outside main
+
+int main() {
+    string A, B;
+    cin >> A >> B;
+    int n = A.size(), m = B.size();
+    for (int i = 1; i <= n; i++)
+        for (int j = 1; j <= m; j++)
+            if (A[i - 1] == B[j - 1])                  // ✏️ match rule (add "&& i != j" for repeated)
+                T[i][j] = T[i - 1][j - 1] + 1;
+            else
+                T[i][j] = max(T[i - 1][j], T[i][j - 1]);
+    cout << T[n][m] << "\n";
+}
+</script>
+<table>
+  <tr><th>Two-string problem</th><th>Change</th></tr>
+  <tr><td>Edit distance (insert/delete/replace)</td><td>min instead of max; base T[i][0] = i, T[0][j] = j; mismatch = 1 + min(up, left, diag)</td></tr>
+  <tr><td>Longest common <b>substring</b> (must be next to each other)</td><td>mismatch → 0 (not max); answer = biggest cell anywhere</td></tr>
+  <tr><td>Longest palindromic subsequence</td><td>LCS of S and reverse(S)</td></tr>
+  <tr><td>Longest repeated subsequence</td><td>LCS of S and S with <code>i != j</code></td></tr>
+</table>
+
+<h2>Family 5: grid DP</h2>
+<p>State <code>dp[r][c]</code> = best (or number of) paths to reach cell (r, c). You can only arrive from the top or the left:</p>
+<script type="text/plain" data-code="cpp">
+// count paths moving only right/down, '#' = wall
+dp[0][0] = 1;
+for (int r = 0; r < R; r++)
+    for (int c = 0; c < C; c++) {
+        if (g[r][c] == '#') { dp[r][c] = 0; continue; }
+        if (r > 0) dp[r][c] += dp[r - 1][c];          // came from above
+        if (c > 0) dp[r][c] += dp[r][c - 1];          // came from the left
+    }
+// for "max coins collected": dp[r][c] = g[r][c] + max(from above, from left)
+</script>
+<p>Rectangle sums over a grid use the <a href="toolbox.html#prefix">2D prefix sum</a>, which is also a small DP.</p>
+
+<h2>Family 6: when the state is a set (bitmask DP), N ≤ 20</h2>
+<p>When you must remember <b>which</b> items are used, store the set as bits of an int: <code>mask</code>, where bit i = item i is used.
+  Example: <code>dp[mask][last]</code> = cheapest way to visit exactly the cities in <code>mask</code>, ending at <code>last</code> (travelling salesman).
+  Size 2ᴺ · N, so it's only OK for N ≤ ~20.</p>
+<script type="text/plain" data-code="cpp">
+// dp[mask][v] = min cost to start at 0, visit exactly 'mask', and stand at v
+for (int mask = 1; mask < (1 << n); mask++)
+    for (int v = 0; v < n; v++) if (mask >> v & 1)
+        for (int u = 0; u < n; u++) if (!(mask >> u & 1))
+            dp[mask | 1 << u][u] = min(dp[mask | 1 << u][u], dp[mask][v] + cost[v][u]);
+</script>
+
+<h2>Alternative: top-down (memo) vs bottom-up (table)</h2>
+<p>The same DP can be written two ways. Use whichever is easier for <b>you</b> to think about.</p>
+<div class="grid2">
+<div>
+<script type="text/plain" data-code="cpp" data-title="Top-down: recursion + memo">
+long long memo[100005];
+bool seen[100005];
+
+long long ways(int x) {
+    if (x == 0) return 1;              // base
+    if (x < 0) return 0;
+    if (seen[x]) return memo[x];       // already solved
+    seen[x] = true;
+    return memo[x] = ways(x - 1) + ways(x - 2);
+}
+</script>
+</div>
+<div>
+<script type="text/plain" data-code="cpp" data-title="Bottom-up: fill a table">
+long long w[100005];
+w[0] = 1;
+for (int x = 1; x <= n; x++) {
+    w[x] = w[x - 1];
+    if (x >= 2) w[x] += w[x - 2];
+}
+</script>
+</div>
+</div>
+<table>
+  <tr><th></th><th>Top-down (memo)</th><th>Bottom-up (table)</th></tr>
+  <tr><td>Easier to write when…</td><td>you can think of it as "solve(state) calls smaller solve()"; the state is weird (game positions)</td><td>the fill order is obvious (left → right, row by row)</td></tr>
+  <tr><td>Speed</td><td>a bit slower (function calls)</td><td>fastest</td></tr>
+  <tr><td>Danger</td><td>deep recursion (N ≈ 10⁶) can crash the stack</td><td>getting the loop order wrong</td></tr>
+  <tr><td>Saves memory?</td><td>no</td><td>yes: often you only keep the last row</td></tr>
+</table>
+<p>Other alternatives: <b>greedy</b> (only if you can prove it; much faster), <b>brute force</b> for tiny N to check your DP,
+  <b>BFS</b> when every "move" costs 1 (a DP over states with equal cost is BFS).</p>
+
+<h2>All DP families at a glance</h2>
+<table>
+  <tr><th>Family</th><th>State means…</th><th>Transition</th><th>Answer</th><th>Time</th></tr>
+  <tr><td>Stairs / Fibonacci</td><td>ways[x] to reach x</td><td>ways[x−1] + ways[x−2]</td><td>ways[N]</td><td>O(N)</td></tr>
+  <tr><td>Coins (fewest)</td><td>dp[x] = fewest coins for x</td><td>min dp[x−c] + 1</td><td>dp[T]</td><td>O(T·K)</td></tr>
+  <tr><td>Coins (ways)</td><td>ways[x]</td><td>coins outer: ways[x] += ways[x−c]</td><td>ways[T]</td><td>O(T·K)</td></tr>
+  <tr><td>0/1 knapsack</td><td>dp[c] = best value at capacity c</td><td>max(dp[c], dp[c−w]+v), c backwards</td><td>dp[W]</td><td>O(N·W)</td></tr>
+  <tr><td>LIS</td><td>dp[i] = LIS ending at i</td><td>1 + max dp[j], a[j] &lt; a[i]</td><td>max of dp</td><td>O(N²) / O(N log N)</td></tr>
+  <tr><td>LCS (2 strings)</td><td>T[i][j] = first i of A, first j of B</td><td>match: diag+1; else max(up, left)</td><td>T[n][m]</td><td>O(N·M)</td></tr>
+  <tr><td>Grid paths</td><td>dp[r][c] = ways/best to reach cell</td><td>from up + from left</td><td>dp[R−1][C−1]</td><td>O(R·C)</td></tr>
+  <tr><td>Interval DP</td><td>dp[l][r] = best for the piece l..r</td><td>try every split point k</td><td>dp[0][N−1]</td><td>O(N³)</td></tr>
+  <tr><td>Bitmask</td><td>dp[mask][v]</td><td>add one new item to the mask</td><td>dp[full][…]</td><td>O(2ᴺ·N²)</td></tr>
+</table>
+
+<h2>Common mistakes</h2>
+<ul>
+  <li>No sentence for what dp[x] means → wrong transition. <b>Write the sentence.</b></li>
+  <li>Wrong base case (dp[0] = 0 vs 1). Check: "how many ways to make 0?" is 1, "fewest coins for 0?" is 0.</li>
+  <li>Knapsack loop in the wrong direction (forwards lets an item be used twice).</li>
+  <li>Answer is the max over <b>all</b> cells (LIS, longest substring), not just the last one.</li>
+  <li><code>INF + 1</code> overflow: check <code>dp[x − c] != INF</code> before adding.</li>
+  <li>Big 2D table inside <code>main</code> → stack crash. Make it global.</li>
+  <li>Forgot <code>% MOD</code> when the problem asks for the answer modulo 10⁹+7.</li>
+</ul>
+
+<h2>Practice (own examples)</h2>
+<details><summary>P1. Tiles: how many ways to cover a 2 × N board with 1 × 2 dominoes?</summary><div>
+<p><b>Hint 1:</b> look at the last column(s). Either one vertical domino or two horizontal ones stacked.</p>
+<p><b>Hint 2:</b> that's <code>f[n] = f[n−1] + f[n−2]</code>, the same as stairs. Base f[0] = 1, f[1] = 1.</p></div></details>
+<details><summary>P2. Max sum of numbers with no two neighbours taken (house robber).</summary><div>
+<p><b>State:</b> dp[i] = best using houses 0..i. <b>Last choice:</b> take house i (then skip i−1) or don't.</p>
+<p><b>Transition:</b> dp[i] = max(dp[i−1], dp[i−2] + a[i]).</p></div></details>
+<details><summary>P3. Minimum cost path in a grid moving right/down.</summary><div>
+<p>dp[r][c] = g[r][c] + min(dp[r−1][c], dp[r][c−1]); first row/column only have one way in.</p>
+<p><b>Alternative:</b> if you can move in all 4 directions, it's not a DP any more. Use <a href="shortest-path.html">Dijkstra</a>.</p></div></details>
+<details><summary>P4. Edit distance between two words.</summary><div>
+<p>T[i][0] = i, T[0][j] = j. If letters match T[i][j] = T[i−1][j−1], else 1 + min(T[i−1][j], T[i][j−1], T[i−1][j−1]).</p></div></details>
+
+</main>
+</div>
+<script src="assets/site.js"></script>
+<script src="assets/viz.js"></script>
+</body>
+</html>

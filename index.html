@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AlgoLab Library: learn greedy, DP, shortest path, MST, binary search</title>
+<meta name="description" content="A free, no-AI library for learning competitive-programming algorithms step by step, with visuals and C++ templates.">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="page wide">
+<main>
+
+<section class="hero">
+  <div class="kicker">Free algorithm library</div>
+  <h1>Learn to read a problem, pick the right tool, and write the code.</h1>
+  <p class="lead">Greedy, DP, shortest path, MST, binary search and the everyday toolbox, explained in plain words with
+    pictures you can step through, pseudocode, and C++ templates you can copy.</p>
+  <div class="library-stamp">📖 This website has <u>no AI built in</u>. It's like a library: you read, you click, you learn.</div>
+</section>
+
+<h2>How to use this site</h2>
+<ol class="steps">
+  <li><b>New here?</b> Read <a href="start.html">How to think</a> first (15 min). It teaches the 4 questions you ask
+    for every problem and how to turn an idea into pseudocode.</li>
+  <li><b>Pick a topic</b> below. Every topic page has the same order: <i>what it is → when to use it → a picture you can
+    step through → pseudocode → C++ template → how to change it for twists → other ways to solve it → common mistakes →
+    practice</i>.</li>
+  <li><b>Before a test</b>, open the <a href="cheatsheet.html">Cheat sheet</a> and the <a href="templates.html">Templates</a>.</li>
+</ol>
+
+<h2>Topics</h2>
+<div class="grid3">
+  <a class="card" href="start.html"><div class="emoji">🧭</div><h3>How to think</h3><p>Read the problem, guess the speed you need from N, write pseudocode, then code.</p></a>
+  <a class="card" href="greedy.html"><div class="emoji">🪙</div><h3>Greedy</h3><p>Make the best choice right now and never look back. When it works, and when it lies to you.</p></a>
+  <a class="card" href="dp.html"><div class="emoji">🧮</div><h3>Dynamic programming</h3><p>Save answers to small problems and build big answers from them. The 5-step recipe.</p></a>
+  <a class="card" href="shortest-path.html"><div class="emoji">🗺️</div><h3>Shortest path</h3><p>BFS for "fewest steps", Dijkstra for "smallest total cost", plus the variants.</p></a>
+  <a class="card" href="mst.html"><div class="emoji">🔗</div><h3>MST &amp; DSU</h3><p>Connect everything as cheaply as possible. Union-find groups, Kruskal, Prim.</p></a>
+  <a class="card" href="binary-search.html"><div class="emoji">🔍</div><h3>Binary search</h3><p>Find things in sorted data in log N steps, and "binary search the answer".</p></a>
+  <a class="card" href="toolbox.html"><div class="emoji">🧰</div><h3>Toolbox</h3><p>Sort &amp; count, map/set, two pointers, prefix sums, priority queue, simulation, brute force.</p></a>
+  <a class="card" href="templates.html"><div class="emoji">📄</div><h3>Templates</h3><p>Ready-to-copy C++ base code for each topic, with the lines you change marked.</p></a>
+  <a class="card" href="cheatsheet.html"><div class="emoji">⚡</div><h3>Cheat sheet</h3><p>"The problem says X → use Y". One page to keep open.</p></a>
+</div>
+
+<h2>Which tool? The 10-second version</h2>
+<table>
+  <tr><th>The problem says…</th><th>Try first</th><th>Page</th></tr>
+  <tr><td>"fewest steps / moves / edges", grid or maze, every move costs 1</td><td><b>BFS</b></td><td><a href="shortest-path.html">Shortest path</a></td></tr>
+  <tr><td>"minimum total time / cost / distance", edges have different weights</td><td><b>Dijkstra</b></td><td><a href="shortest-path.html">Shortest path</a></td></tr>
+  <tr><td>"connect all", "cheapest network", "split into K groups", "are A and B connected?"</td><td><b>Kruskal + DSU</b></td><td><a href="mst.html">MST &amp; DSU</a></td></tr>
+  <tr><td>"how many ways", "minimum / maximum … if you choose well", choices affect later choices</td><td><b>DP</b></td><td><a href="dp.html">DP</a></td></tr>
+  <tr><td>"as many as possible", "always take the biggest / earliest / cheapest"</td><td><b>Greedy</b> (check it!)</td><td><a href="greedy.html">Greedy</a></td></tr>
+  <tr><td>sorted data, "first value ≥ X", "how many ≤ X", or "smallest answer that works"</td><td><b>Binary search</b></td><td><a href="binary-search.html">Binary search</a></td></tr>
+  <tr><td>"most frequent", "count pairs", "longest part with …", "sum from l to r"</td><td><b>Toolbox</b></td><td><a href="toolbox.html">Toolbox</a></td></tr>
+</table>
+
+<div data-viz="quiz"></div>
+
+<h2>Is my idea fast enough?</h2>
+<p>Look at the biggest N in the problem and type it here. This one number tells you which loops are allowed.</p>
+<div data-viz="complexity"></div>
+
+<h2>About</h2>
+<div class="box tip">
+  <span class="label">📖 No AI here. This is a library.</span>
+  Every page is plain HTML. Nothing you type is sent anywhere, and there is no chatbot. The visuals are small
+  JavaScript programs that run the real algorithm in your browser, one step at a time.
+</div>
+<p>Made by a student for students. Use it to <b>understand</b>. If a template helps, read the comments
+  until you could rewrite it from memory. Your course's rules about AI and copying still apply to your own submissions.</p>
+
+</main>
+</div>
+<script src="assets/site.js"></script>
+<script src="assets/viz.js"></script>
+</body>
+</html>
