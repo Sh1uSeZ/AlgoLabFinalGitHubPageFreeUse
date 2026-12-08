@@ -16,6 +16,8 @@
     ["binary-search.html", "Binary search"],
     ["toolbox.html", "Toolbox"],
     ["problems.html", "Problems"],
+    ["trail-snacks.html", "Trail snacks"],
+    ["ev-trip.html", "EV road trip"],
     ["flood-zone.html", "Flood zone"],
     ["templates.html", "Templates"],
     ["cheatsheet.html", "Cheat sheet"],
@@ -25,7 +27,7 @@
   const GROUPS = [
     ["Start", ["index.html", "start.html"]],
     ["Learn a topic", ["greedy.html", "dp.html", "shortest-path.html", "mst.html", "binary-search.html", "toolbox.html"]],
-    ["Practice", ["problems.html", "flood-zone.html"]],
+    ["Practice", ["problems.html", "trail-snacks.html", "ev-trip.html", "flood-zone.html"]],
     ["Keep open while coding", ["templates.html", "cheatsheet.html"]],
   ];
   const NAME = Object.fromEntries(PAGES);

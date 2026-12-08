@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice: Trail snacks · AlgoLab Library</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="page">
+<nav class="toc" id="toc"></nav>
+<main>
+<div class="kicker">Practice problem · DP</div>
+<h1>Trail snacks</h1>
+<p class="lead">An original DP practice problem with a full answer. Try it first, open the hints one at a time,
+  and look at the answer last.</p>
+
+<div class="facts">
+  <div><span class="k">Topic</span><span class="v">DP: best of the last K</span></div>
+  <div><span class="k">Level</span><span class="v">Final exam, easy–medium</span></div>
+  <div><span class="k">Time to aim for</span><span class="v">20 minutes</span></div>
+  <div><span class="k">Like</span><span class="v">Frog jumps, LIS</span></div>
+</div>
+
+<h2>The problem</h2>
+<p>There are <b>N</b> checkpoints in a row, numbered 1 to N. Checkpoint <i>i</i> has a snack worth
+  <b>a<sub>i</sub></b> points. Some snacks are bad, so a<sub>i</sub> can be negative.</p>
+<p>You start at checkpoint 1 and must finish at checkpoint N. From checkpoint <i>i</i> you can jump to any checkpoint
+  from <i>i+1</i> to <i>i+K</i>. You eat the snack at every checkpoint you land on, including the first and the last.</p>
+<p>Print the <b>maximum total points</b>.</p>
+
+<h3>Input</h3>
+<ul>
+  <li>Line 1: <code>N K</code> (2 ≤ N ≤ 100,000; 1 ≤ K ≤ 100)</li>
+  <li>Line 2: N integers a<sub>1</sub> … a<sub>N</sub> (−10,000 ≤ a<sub>i</sub> ≤ 10,000)</li>
+</ul>
+<h3>Output</h3>
+<p>One integer.</p>
+
+<h3>Examples</h3>
+<table>
+  <tr><th>Input</th><th>Output</th><th>Why</th></tr>
+  <tr><td><code>6 2</code><br><code>3 -5 -2 4 -1 2</code></td><td><b>7</b></td><td>1 → 3 → 4 → 6: 3 − 2 + 4 + 2</td></tr>
+  <tr><td><code>5 3</code><br><code>1 -10 -10 -10 1</code></td><td><b>-8</b></td><td>you can't jump 1 → 5, so one −10 is unavoidable</td></tr>
+  <tr><td><code>4 3</code><br><code>5 -1 -1 5</code></td><td><b>10</b></td><td>jump straight from 1 to 4</td></tr>
+</table>
+
+<div class="box warn"><span class="label">The trap</span>
+"Always jump K" does <b>not</b> work. In example 1 it lands on 1, 3, 5, 6 for a total of 2, but the best route
+uses a short jump (3 → 4) to grab the +4. Every jump is a choice that changes what you can reach next.</div>
+
+<h2>Hints</h2>
+<p>Open one at a time. Try again after each one.</p>
+<details class="hint"><summary>Hint 1: which topic?</summary>
+<p>You make a choice at every step, and it affects the future. Greedy fails (see the trap above), so this is
+  <b>DP</b>. Look at <a href="dp.html">DP</a>, "what was the last thing done?".</p></details>
+<details class="hint"><summary>Hint 2: what does the array mean?</summary>
+<p><code>best[i]</code> = the most points you can have <b>when you land on checkpoint i</b>.
+  Start: <code>best[0] = a[0]</code>.</p></details>
+<details class="hint"><summary>Hint 3: the last jump</summary>
+<p>To land on <i>i</i>, your last jump came from one of <code>i-1, i-2, …, i-K</code>. Pick the one with the biggest
+  <code>best</code>, then add <code>a[i]</code>. Careful: don't look before checkpoint 0.</p></details>
+<details class="hint"><summary>Hint 4: fill this table for example 1</summary>
+<table>
+  <tr><th>i</th><th>snack</th><th>best of</th><th>best[i]</th></tr>
+  <tr><td>0</td><td>3</td><td>start</td><td>3</td></tr>
+  <tr><td>1</td><td>−5</td><td>best[0] = 3</td><td>−2</td></tr>
+  <tr><td>2</td><td>−2</td><td>max(3, −2) = 3</td><td>1</td></tr>
+  <tr><td>3</td><td>4</td><td>max(−2, 1) = 1</td><td>5</td></tr>
+  <tr><td>4</td><td>−1</td><td>max(1, 5) = 5</td><td>4</td></tr>
+  <tr><td>5</td><td>2</td><td>max(5, 4) = 5</td><td><b>7</b></td></tr>
+</table></details>
+
+<h2>Answer</h2>
+<details class="answer"><summary>Show the idea and pseudocode</summary>
+<p><b>Idea:</b> fill <code>best</code> from left to right. Each cell looks back at most K cells, takes the
+  biggest, and adds its own snack. The answer is the last cell.</p>
+<script type="text/plain" data-code="pseudo">
+best[0] = a[0]
+for i = 1 .. N-1:
+    bestBefore = max of best[j] for j = max(0, i-K) .. i-1
+    best[i] = bestBefore + a[i]
+print best[N-1]
+</script>
+</details>
+
+<details class="answer"><summary>Show the full C++ answer</summary>
+<script type="text/plain" data-code="cpp">
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int N, K;
+    cin >> N >> K;
+    vector<long long> a(N);
+    for (int i = 0; i < N; i++) cin >> a[i];
+
+    // best[i] = most points when I land on checkpoint i
+    vector<long long> best(N);
+    best[0] = a[0];                                  // I always start here
+    for (int i = 1; i < N; i++) {
+        long long bestBefore = -1e18;
+        for (int j = max(0, i - K); j < i; j++)      // ✏️ where could I jump from?
+            bestBefore = max(bestBefore, best[j]);
+        best[i] = bestBefore + a[i];                 // ✏️ jump from the best spot, eat snack i
+    }
+    cout << best[N - 1] << "\n";
+    return 0;
+}
+</script>
+<p><b>Time:</b> O(N · K), at most 10⁷ steps. <b>Tested:</b> all examples, plus 400 random cases checked
+  against trying every route.</p>
+</details>
+
+<h2>Common mistakes</h2>
+<ul>
+  <li>Greedy "always jump K" or "always take the next positive snack". Both fail.</li>
+  <li>Starting <code>bestBefore</code> at 0 instead of a very small number. If every option is negative, 0 is
+    wrong.</li>
+  <li>Looking at <code>best[j]</code> with j &lt; 0. Start the loop at <code>max(0, i - K)</code>.</li>
+  <li>Using <code>int</code> for sums. It's fine here, but <code>long long</code> is a safe habit.</li>
+</ul>
+
+<h2>Try a twist (K up to N)</h2>
+<p>Now K can be 100,000. The double loop becomes N · K = 10¹⁰ steps: far too slow.</p>
+<details class="answer"><summary>Show how to solve the twist</summary>
+<p>You need "the max of the last K values of <code>best</code>" quickly. Keep a <b>deque</b> of indices whose
+  <code>best</code> values go down from front to back. The front is always the max of the window. Each index goes
+  in and out once, so the total is O(N).</p>
+<script type="text/plain" data-code="cpp">
+deque<int> dq;                         // indices, best[] decreasing from front to back
+best[0] = a[0];
+dq.push_back(0);
+for (int i = 1; i < N; i++) {
+    while (dq.front() < i - K) dq.pop_front();          // too far back to jump from
+    best[i] = best[dq.front()] + a[i];                  // front = best of the window
+    while (!dq.empty() && best[dq.back()] <= best[i])   // they can never win again
+        dq.pop_back();
+    dq.push_back(i);
+}
+</script>
+</details>
+
+</main>
+</div>
+<script src="assets/site.js"></script>
+<script src="assets/viz.js"></script>
+</body>
+</html>

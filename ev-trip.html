@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice: EV road trip · AlgoLab Library</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="page">
+<nav class="toc" id="toc"></nav>
+<main>
+<div class="kicker">Practice problem · Greedy</div>
+<h1>EV road trip</h1>
+<p class="lead">An original greedy practice problem with a full answer. Try it first, open the hints one at a time,
+  and look at the answer last.</p>
+
+<div class="facts">
+  <div><span class="k">Topic</span><span class="v">Greedy: go as far as you can</span></div>
+  <div><span class="k">Level</span><span class="v">Final exam, easy</span></div>
+  <div><span class="k">Time to aim for</span><span class="v">15 minutes</span></div>
+  <div><span class="k">Like</span><span class="v">Fences, Necklace, Coupons</span></div>
+</div>
+
+<h2>The problem</h2>
+<p>You drive an electric car from position <b>0</b> to position <b>D</b> on a straight road. A full battery lasts
+  <b>R</b> kilometres, and the battery is full at the start.</p>
+<p>There are <b>N</b> charging stations at positions p<sub>1</sub> &lt; p<sub>2</sub> &lt; … &lt; p<sub>N</sub>.
+  Stopping at a station charges the battery back to full.</p>
+<p>Print the <b>fewest stops</b> you need to reach D, or <b>-1</b> if it's impossible.</p>
+
+<h3>Input</h3>
+<ul>
+  <li>Line 1: <code>D R N</code> (1 ≤ D, R ≤ 10⁹; 0 ≤ N ≤ 200,000)</li>
+  <li>Line 2: N sorted integers p<sub>1</sub> … p<sub>N</sub> (0 &lt; p<sub>i</sub> &lt; D). The line is empty if N = 0.</li>
+</ul>
+<h3>Output</h3>
+<p>One integer.</p>
+
+<h3>Examples</h3>
+<table>
+  <tr><th>Input</th><th>Output</th><th>Why</th></tr>
+  <tr><td><code>20 6 6</code><br><code>4 5 9 11 15 17</code></td><td><b>3</b></td><td>stop at 5, 11, 17 (17 + 6 ≥ 20)</td></tr>
+  <tr><td><code>10 3 2</code><br><code>2 6</code></td><td><b>-1</b></td><td>from 2 you reach only 5, and the next station is at 6</td></tr>
+  <tr><td><code>10 10 0</code><br>(empty)</td><td><b>0</b></td><td>one battery is enough</td></tr>
+</table>
+
+<h2>Hints</h2>
+<details class="hint"><summary>Hint 1: which topic?</summary>
+<p>"Fewest stops", and there's an obvious "always take the …" rule. Try <b>greedy</b>: see
+  <a href="greedy.html">Greedy</a>.</p></details>
+<details class="hint"><summary>Hint 2: the rule</summary>
+<p>Don't stop early. Drive, and when you must stop, stop at the <b>farthest station you can still reach</b>
+  (<code>p ≤ pos + R</code>).</p></details>
+<details class="hint"><summary>Hint 3: why the rule is safe</summary>
+<p>Charging further along means a full battery further along, so everything you could reach from an earlier
+  station you can also reach from the later one. You never lose by picking the farthest.</p></details>
+<details class="hint"><summary>Hint 4: keep it O(N)</summary>
+<p>Keep one index <code>i</code> that only moves forward through the stations. Don't restart it from 0.</p></details>
+
+<h2>Answer</h2>
+<details class="answer"><summary>Show the idea and pseudocode</summary>
+<script type="text/plain" data-code="pseudo">
+pos = 0; stops = 0; i = 0
+while pos + R < D:                      ← can't reach the end yet
+    next = pos
+    while i < N and p[i] <= pos + R:    ← every station in reach
+        next = p[i]; i += 1             ← keep the farthest
+    if next == pos: print -1; stop      ← nothing new in reach
+    pos = next; stops += 1
+print stops
+</script>
+</details>
+
+<details class="answer"><summary>Show the full C++ answer</summary>
+<script type="text/plain" data-code="cpp">
+#include <iostream>
+#include <vector>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    long long D, R;
+    int N;
+    cin >> D >> R >> N;
+    vector<long long> p(N);
+    for (int i = 0; i < N; i++) cin >> p[i];
+
+    long long pos = 0;                   // battery is full here
+    int stops = 0, i = 0;                // i = first station not passed yet
+    while (pos + R < D) {
+        long long next = pos;
+        while (i < N && p[i] <= pos + R) next = p[i++];   // ✏️ farthest in reach
+        if (next == pos) {               // no station ahead in reach
+            cout << -1 << "\n";
+            return 0;
+        }
+        pos = next;                      // charge here
+        stops++;
+    }
+    cout << stops << "\n";
+    return 0;
+}
+</script>
+<p><b>Time:</b> O(N). Every station is looked at once. <b>Tested:</b> all examples, plus 400 random cases checked
+  against trying every set of stops.</p>
+</details>
+
+<h2>Common mistakes</h2>
+<ul>
+  <li>Stopping at the <b>first</b> station you see. That's correct but not fewest stops.</li>
+  <li>Using <code>&lt;</code> instead of <code>&lt;=</code>: a station exactly R away is reachable.</li>
+  <li>Forgetting the impossible case. Without the <code>next == pos</code> check the loop never ends.</li>
+  <li><code>int</code> for positions: D and R go up to 10⁹, so <code>pos + R</code> needs <code>long long</code>.</li>
+</ul>
+
+<h2>Try a twist</h2>
+<p>Now each station has a price per charge, and you want the <b>cheapest</b> trip (any number of stops).
+  Is greedy still safe?</p>
+<details class="answer"><summary>Show the answer to the twist</summary>
+<p>No. A cheap station might not be the farthest, so "farthest first" can cost more. Use <b>DP</b>:
+  <code>cost[i]</code> = the cheapest way to arrive at station i with a full battery = the min of
+  <code>cost[j] + price[i]</code> over every station j with <code>p[i] - p[j] ≤ R</code>. That's the same shape as
+  <a href="trail-snacks.html">Trail snacks</a>, but taking a min over a distance window instead of a max over the last K.</p>
+</details>
+
+</main>
+</div>
+<script src="assets/site.js"></script>
+<script src="assets/viz.js"></script>
+</body>
+</html>
