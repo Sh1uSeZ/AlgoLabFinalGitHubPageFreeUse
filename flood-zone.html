@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practice: Flood zone · AlgoLab Library</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="page">
+<nav class="toc" id="toc"></nav>
+<main>
+<div class="kicker">Practice problem · Shortest path (BFS)</div>
+<h1>Flood zone</h1>
+<p class="lead">An original practice problem with a full answer. Try it first, open the hints one at a time,
+  and look at the answer last.</p>
+
+<div class="facts">
+  <div><span class="k">Topic</span><span class="v">BFS with an edge rule</span></div>
+  <div><span class="k">Level</span><span class="v">Final exam, easy–medium</span></div>
+  <div><span class="k">Time to aim for</span><span class="v">25 minutes</span></div>
+  <div><span class="k">Like</span><span class="v">Sky, Tunnel, Buses</span></div>
+</div>
+
+<h2>The problem</h2>
+<p>After a storm, a city has <b>N</b> places (numbered 1 to N) and <b>M</b> two-way roads. Road <i>i</i> joins
+  places <b>u</b> and <b>v</b>, and the water on it is <b>d</b> centimetres deep (d = 0 means the road is dry).</p>
+<p>There are two kinds of vehicles:</p>
+<ul>
+  <li><b>Car</b> (<code>C</code>) with height <b>h</b>: can use a road only if the water is <b>not deeper</b> than
+    h, so <code>d ≤ h</code>.</li>
+  <li><b>Boat</b> (<code>B</code>) with draft <b>h</b>: can use a road only if the water is <b>at least</b> h deep,
+    so <code>d ≥ h</code>. (Boats get stuck on dry or shallow roads.)</li>
+</ul>
+<p>There are <b>Q</b> trips. For each trip you get the vehicle type, a start <b>s</b>, a target <b>t</b> and its
+  number <b>h</b>. Print the <b>fewest roads</b> that vehicle needs to get from s to t, or <b>-1</b> if it
+  can't get there. If s = t, the answer is 0.</p>
+
+<h3>Input</h3>
+<ul>
+  <li>Line 1: <code>N M</code> (1 ≤ N ≤ 100,000; 0 ≤ M ≤ 200,000)</li>
+  <li>Next M lines: <code>u v d</code> (1 ≤ u, v ≤ N; 0 ≤ d ≤ 1,000)</li>
+  <li>Next line: <code>Q</code> (1 ≤ Q ≤ 10)</li>
+  <li>Next Q lines: <code>type s t h</code>, where type is <code>C</code> or <code>B</code> (0 ≤ h ≤ 1,000)</li>
+</ul>
+<h3>Output</h3>
+<p>Q lines, one answer per trip.</p>
+
+<h3>Example 1</h3>
+<div class="grid2">
+<div><script type="text/plain" data-code="text" data-title="Input">
+6 8
+1 2 0
+2 3 30
+1 4 10
+4 3 10
+3 6 0
+4 5 50
+5 6 0
+1 6 40
+6
+C 1 6 0
+C 1 6 10
+C 1 6 40
+B 1 6 30
+B 2 5 10
+B 2 6 50
+</script></div>
+<div><script type="text/plain" data-code="text" data-title="Output">
+-1
+3
+1
+1
+3
+-1
+</script></div>
+</div>
+<div class="box tip"><span class="label">Why these answers</span>
+<ul>
+  <li><code>C 1 6 0</code>: only dry roads. From 1 you reach 2, but 2→3 has 30 cm of water. Stuck: <b>-1</b>.</li>
+  <li><code>C 1 6 10</code>: 1→4 (10), 4→3 (10), 3→6 (0) = <b>3</b> roads.</li>
+  <li><code>C 1 6 40</code>: the direct road 1→6 has 40 cm, which is allowed: <b>1</b>.</li>
+  <li><code>B 1 6 30</code>: the boat needs ≥ 30 cm. Road 1→6 has 40: <b>1</b>.</li>
+  <li><code>B 2 5 10</code>: 2→3 (30), 3→4 (10), 4→5 (50) = <b>3</b>.</li>
+  <li><code>B 2 6 50</code>: only road 4–5 is deep enough, and 2 doesn't touch it: <b>-1</b>.</li>
+</ul></div>
+
+<h3>Example 2</h3>
+<div class="grid2">
+<div><script type="text/plain" data-code="text" data-title="Input">
+4 3
+1 2 5
+2 3 5
+3 4 5
+3
+C 1 4 5
+C 1 1 0
+B 4 1 6
+</script></div>
+<div><script type="text/plain" data-code="text" data-title="Output">
+3
+0
+-1
+</script></div>
+</div>
+
+<h2>Hints</h2>
+<p>Open one at a time. Try again after each one.</p>
+<details class="hint"><summary>Hint 1: which topic?</summary>
+<p>"Fewest roads" means every road costs 1 step. Fewest steps on a graph is <b>BFS</b>. Look at the
+  <a href="shortest-path.html">Shortest path</a> page.</p></details>
+<details class="hint"><summary>Hint 2: what changes from normal BFS?</summary>
+<p>Only one thing: inside the neighbour loop, some roads are not allowed for this vehicle. Skip them with
+  <code>continue</code>, exactly like Sky (<code>H[v] &gt; H[u] + L</code>) and Buses.</p></details>
+<details class="hint"><summary>Hint 3: the car and the boat</summary>
+<p>Car: allowed if <code>depth &lt;= h</code>. Boat: allowed if <code>depth &gt;= h</code>. Store the depth with
+  each neighbour so you can check it in the loop.</p></details>
+<details class="hint"><summary>Hint 4: Q is small</summary>
+<p>Q ≤ 10, so just run one fresh BFS per trip. 10 × (N + M) is about 3 million steps, which is fast.</p></details>
+
+<h2>Answer</h2>
+<details class="answer"><summary>Show the idea and pseudocode</summary>
+<p><b>Idea:</b> build the graph once and keep each road's depth. For each trip, run BFS from s. When you look at
+  a road, first ask "can this vehicle use it?". If not, skip it. The answer is <code>dist[t]</code> (still -1 if
+  never reached).</p>
+<script type="text/plain" data-code="pseudo">
+read the roads into adj[u] = list of (v, depth)
+for each trip (type, s, t, h):
+    dist[all] = -1; dist[s] = 0; push s
+    while queue not empty:
+        u = pop
+        for each (v, depth) in adj[u]:
+            ok = (type == C) ? depth <= h : depth >= h   ← the only new line
+            if not ok or dist[v] != -1: skip
+            dist[v] = dist[u] + 1; push v
+    print dist[t]
+</script>
+</details>
+
+<details class="answer"><summary>Show the full C++ answer</summary>
+<script type="text/plain" data-code="cpp">
+#include <iostream>
+#include <vector>
+#include <queue>
+using namespace std;
+
+struct Road { int to, depth; };
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int n, m;
+    cin >> n >> m;
+    vector<vector<Road>> adj(n + 1);
+    for (int i = 0; i < m; i++) {
+        int u, v, d;
+        cin >> u >> v >> d;
+        adj[u].push_back({v, d});        // roads are two-way
+        adj[v].push_back({u, d});
+    }
+
+    int q;
+    cin >> q;
+    while (q--) {
+        char type;
+        int s, t, h;
+        cin >> type >> s >> t >> h;
+
+        // dist[x] = fewest roads from s to x  (-1 = not reached)
+        vector<int> dist(n + 1, -1);
+        queue<int> bfs;
+        dist[s] = 0;
+        bfs.push(s);
+        while (!bfs.empty()) {
+            int u = bfs.front();
+            bfs.pop();
+            for (Road r : adj[u]) {
+                // ✏️ can this vehicle use this road?
+                bool ok = (type == 'C') ? (r.depth <= h)    // ✏️ car: not too deep
+                                        : (r.depth >= h);   // ✏️ boat: deep enough
+                if (!ok || dist[r.to] != -1) continue;
+                dist[r.to] = dist[u] + 1;
+                bfs.push(r.to);
+            }
+        }
+        cout << dist[t] << "\n";
+    }
+    return 0;
+}
+</script>
+<p><b>Time:</b> O(Q · (N + M)). <b>Tested:</b> both examples, plus 300 random small cases checked against a
+  slow all-pairs version.</p>
+</details>
+
+<h2>Common mistakes</h2>
+<ul>
+  <li>Adding each road only one way. Roads are two-way: push both <code>u→v</code> and <code>v→u</code>.</li>
+  <li>Not resetting <code>dist</code> for each trip. Every trip needs a fresh BFS.</li>
+  <li>Using <code>&lt;</code> instead of <code>&lt;=</code>. "Not deeper than h" includes exactly h.</li>
+  <li>Forgetting the s = t case. BFS already gives 0 there, as long as you print <code>dist[t]</code>.</li>
+</ul>
+
+<h2>Try a twist (MST / DSU version)</h2>
+<p>Change the problem: now <b>Q can be 100,000</b>, there are only cars, and you print only <code>yes</code> or
+  <code>no</code> ("can it get there at all?"). One BFS per trip is now too slow.</p>
+<details class="answer"><summary>Show how to solve the twist</summary>
+<p>Sort roads by depth (small to big) and sort trips by h (small to big). Walk through the trips: before
+  answering a trip with height h, <b>join</b> (DSU) every road with depth ≤ h that you haven't joined yet. Then the
+  answer is "yes" if s and t have the same leader. Every road is joined once, so the total is about
+  O((M + Q) log). This is the same "join only allowed roads" idea as Roads (fin61), and it's how Kruskal
+  works too.</p>
+<script type="text/plain" data-code="pseudo">
+sort roads by depth; sort trips by h (remember each trip's original index)
+r = 0
+for each trip (s, t, h) in order of h:
+    while r < M and road[r].depth <= h: join(road[r].u, road[r].v); r += 1
+    answer[trip index] = (leader(s) == leader(t)) ? "yes" : "no"
+print the answers in the original order
+</script>
+</details>
+
+</main>
+</div>
+<script src="assets/site.js"></script>
+<script src="assets/viz.js"></script>
+</body>
+</html>

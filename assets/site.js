@@ -16,9 +16,19 @@
     ["binary-search.html", "Binary search"],
     ["toolbox.html", "Toolbox"],
     ["problems.html", "Problems"],
+    ["flood-zone.html", "Flood zone"],
     ["templates.html", "Templates"],
     ["cheatsheet.html", "Cheat sheet"],
   ];
+
+  // groups for the "Menu" dropdown
+  const GROUPS = [
+    ["Start", ["index.html", "start.html"]],
+    ["Learn a topic", ["greedy.html", "dp.html", "shortest-path.html", "mst.html", "binary-search.html", "toolbox.html"]],
+    ["Practice", ["problems.html", "flood-zone.html"]],
+    ["Keep open while coding", ["templates.html", "cheatsheet.html"]],
+  ];
+  const NAME = Object.fromEntries(PAGES);
 
   const here = location.pathname.split("/").pop() || "index.html";
   const base = (document.currentScript && document.currentScript.src.replace(/site\.js(\?.*)?$/, "")) || "assets/";
@@ -29,7 +39,12 @@
   bar.innerHTML =
     `<div class="topbar-inner"><a class="brand" href="index.html">AlgoLab Library</a><nav class="nav" aria-label="Pages">` +
     PAGES.map(([href, name]) => `<a href="${href}"${href === here ? ' class="active" aria-current="page"' : ""}>${name}</a>`).join("") +
-    `</nav><button class="search-btn" type="button" aria-label="Search">Search <kbd>/</kbd></button></div>`;
+    `</nav><div class="jump"><button class="jump-btn" type="button" aria-expanded="false" aria-haspopup="true">Menu <span aria-hidden="true">▾</span></button>` +
+    `<div class="jump-panel" hidden><div class="jump-cols">` +
+    GROUPS.map(([g, list]) => `<div class="jump-group"><b>${g}</b>` +
+      list.map((h) => `<a href="${h}"${h === here ? ' class="active"' : ""}>${NAME[h]}</a>`).join("") + `</div>`).join("") +
+    `</div><div class="jump-here"></div><div class="jump-foot">Tip: press <kbd>m</kbd> for this menu, <kbd>/</kbd> to search.</div></div></div>` +
+    `<button class="search-btn" type="button" aria-label="Search">Search <kbd>/</kbd></button></div>`;
   const banner = document.createElement("div");
   banner.className = "noai";
   banner.innerHTML = "<b>This website has no AI built in.</b> It's like a library: pages to read and examples to try.";
@@ -50,7 +65,7 @@
   const KW = new Set(("int long double float char bool void auto const struct return if else for while do break " +
     "continue true false using namespace include vector string pair map set multiset queue priority_queue deque " +
     "stack unordered_map sizeof new static greater").split(" "));
-  const LANG_NAME = { cpp: "C++", pseudo: "Pseudocode", text: "Commands" };
+  const LANG_NAME = { cpp: "C++", pseudo: "Pseudocode", text: "Text" };
   const MAX_INLINE = 70;   // a longer line gets its end comment moved onto its own line above
   const PENCIL = "✏️";
   const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -162,6 +177,26 @@
   h2s.forEach((hh, i) => { if (!hh.id) hh.id = "s" + (i + 1) + "-" + slug(hh.textContent); });
   document.querySelectorAll("main h3").forEach((hh, i) => { if (!hh.id) hh.id = "h" + (i + 1) + "-" + slug(hh.textContent); });
   const sections = h2s.map((hh) => [hh.id, hh.textContent.trim()]);
+
+  // ----- Menu dropdown -----
+  const jump = bar.querySelector(".jump"), jumpBtn = jump.querySelector(".jump-btn"), jumpPanel = jump.querySelector(".jump-panel");
+  if (sections.length) {
+    jump.querySelector(".jump-here").innerHTML = "<b>On this page</b>" +
+      sections.map(([id, t]) => `<a href="#${id}">${t}</a>`).join("");
+  }
+  const setJump = (open) => {
+    jumpPanel.hidden = !open;
+    jumpBtn.setAttribute("aria-expanded", String(open));
+    if (open) (jumpPanel.querySelector("a.active") || jumpPanel.querySelector("a")).focus();
+  };
+  jumpBtn.addEventListener("click", (e) => { e.stopPropagation(); setJump(jumpPanel.hidden); });
+  jumpPanel.addEventListener("click", (e) => { if (e.target.closest("a")) setJump(false); });
+  document.addEventListener("click", (e) => { if (!jump.contains(e.target)) setJump(false); });
+  addEventListener("keydown", (e) => {
+    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    if (e.key === "Escape" && !jumpPanel.hidden) { setJump(false); jumpBtn.focus(); }
+    else if (!typing && !e.ctrlKey && !e.metaKey && !e.altKey && e.key === "m") { e.preventDefault(); setJump(jumpPanel.hidden); }
+  });
 
   // ----- contents (left side; a fold-out list on phones) -----
   const toc = document.getElementById("toc");

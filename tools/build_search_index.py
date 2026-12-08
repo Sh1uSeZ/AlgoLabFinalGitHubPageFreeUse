@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAGES = [
     ("index.html", "Home"), ("start.html", "How to think"), ("greedy.html", "Greedy"), ("dp.html", "DP"),
     ("shortest-path.html", "Shortest path"), ("mst.html", "MST & DSU"), ("binary-search.html", "Binary search"),
-    ("toolbox.html", "Toolbox"), ("problems.html", "Problems"), ("templates.html", "Templates"), ("cheatsheet.html", "Cheat sheet"),
+    ("toolbox.html", "Toolbox"), ("problems.html", "Problems"), ("flood-zone.html", "Flood zone"), ("templates.html", "Templates"), ("cheatsheet.html", "Cheat sheet"),
 ]
 
 
